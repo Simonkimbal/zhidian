@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>知点 · 知识的断点，进步的支点</title>
+<meta name="description" content="知点 —— 家庭与同伴共用的学习数据 HUB。AI 错题本、康奈尔订正、纸质卷重做、同伴费曼讲题、匿名五赛道榜单、AI 技能柜。">
+<meta name="theme-color" content="#f6f2e9">
+<style>
+  :root{
+    --paper:#f6f2e9; --paper2:#efe9db; --card:#fffdf8;
+    --ink:#2b2a26; --muted:#7c7668; --line:#ddd5c3; --line2:#c9c0ab;
+    --brown:#8a5a2b; --brown-d:#6b4520; --seal:#b4472e;
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    background-image:radial-gradient(rgba(140,120,90,.055) 1px,transparent 1px);background-size:18px 18px;}
+  .serif{font-family:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif}
+  a{color:var(--brown-d);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:720px;margin:0 auto;padding:0 20px}
+
+  /* 顶栏 */
+  .top{display:flex;align-items:center;justify-content:space-between;padding:18px 0 6px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.14em}
+  .brand i{display:inline-block;width:22px;height:22px;border:1.6px solid var(--brown);border-radius:50%;position:relative}
+  .brand i::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--brown)}
+  .top .gh{font-size:14px;color:var(--muted);border:1px solid var(--line2);border-radius:999px;padding:4px 12px}
+  .top .gh:hover{text-decoration:none;color:var(--brown-d);border-color:var(--brown)}
+
+  /* 首屏 */
+  .hero{padding:38px 0 8px;text-align:center}
+  .eyebrow{display:inline-block;font-size:12.5px;letter-spacing:.12em;color:var(--brown-d);
+    border:1px solid var(--line2);border-radius:999px;padding:3px 12px;background:var(--card)}
+  h1.title{font-size:64px;line-height:1.15;margin:20px 0 6px;font-weight:800;letter-spacing:.08em}
+  .title u{text-decoration:none;border-bottom:4px solid var(--brown);padding-bottom:4px}
+  .slogan{font-size:19px;color:var(--brown-d);margin:10px 0 0;letter-spacing:.06em}
+  .lede{font-size:15.5px;color:#57534a;max-width:30em;margin:16px auto 0}
+  .cta{display:inline-flex;align-items:center;gap:10px;margin-top:26px;
+    background:var(--brown);color:#fff8ee;font-size:18px;font-weight:700;letter-spacing:.06em;
+    padding:14px 34px;border-radius:12px;box-shadow:0 3px 0 var(--brown-d),0 10px 22px -12px rgba(90,60,25,.55)}
+  .cta:hover{text-decoration:none;background:#7a4e24}
+  .cta:active{transform:translateY(2px);box-shadow:0 1px 0 var(--brown-d)}
+  .hint{font-size:12.5px;color:var(--muted);margin:12px 0 0}
+  .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px}
+  .chip{font-size:12.5px;color:#5f5a4f;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:3px 10px}
+
+  /* 提示条 */
+  .note{background:#fbf3e2;border:1px solid #e6d3a8;border-left:4px solid var(--brown);
+    border-radius:10px;padding:12px 14px;font-size:13.5px;color:#5c4a2c;margin:30px 0 0}
+  .note b{display:block;margin-bottom:2px;color:var(--brown-d)}
+
+  /* 截图胶卷 */
+  .shots{margin:36px -20px 0;overflow-x:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;
+    padding:4px 20px 14px;scrollbar-width:thin}
+  .rail{display:flex;gap:14px;width:max-content}
+  .shot{flex:0 0 auto;width:218px;scroll-snap-align:center}
+  .shot img{display:block;width:218px;height:auto;border-radius:14px;border:1px solid var(--line);
+    box-shadow:0 12px 28px -16px rgba(80,60,30,.45);background:#fff}
+  .shot figcaption{font-size:12.5px;color:var(--muted);text-align:center;margin-top:8px}
+  .shot figcaption b{display:block;color:var(--ink);font-size:13px;font-weight:600}
+
+  /* 章节 */
+  section.blk{margin-top:52px}
+  h2{font-size:26px;margin:0 0 4px;letter-spacing:.06em;font-weight:700}
+  .sub{color:var(--muted);font-size:13.5px;margin:0 0 18px}
+
+  /* 闭环 */
+  .loop{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+  .loop .st{flex:1 1 118px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:118px}
+  .loop .st b{display:block;font-size:14.5px}
+  .loop .st span{font-size:12px;color:var(--muted);line-height:1.5;display:block}
+  .loop .st em{font-style:normal;font-size:11px;color:var(--brown-d);letter-spacing:.08em}
+
+  /* 亮点 */
+  .feats{display:grid;grid-template-columns:1fr;gap:12px}
+  .feat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+  .feat h3{margin:0 0 4px;font-size:16.5px;letter-spacing:.02em}
+  .feat h3 i{font-style:normal;color:var(--brown);font-size:13px;margin-right:6px;letter-spacing:.08em}
+  .feat p{margin:0;font-size:13.5px;color:#5a554b}
+  .feat p b{color:var(--ink);font-weight:600}
+
+  /* 数据 */
+  .nums{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .num{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .num b{display:block;font-size:26px;line-height:1.2;color:var(--brown-d);letter-spacing:.02em}
+  .num span{font-size:12.5px;color:var(--muted)}
+
+  /* 页脚 */
+  footer{margin:56px 0 0;padding:22px 0 40px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);text-align:center}
+  footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin-bottom:8px}
+
+  .enter-again{display:flex;justify-content:center;margin-top:34px}
+
+  @media (min-width:640px){
+    h1.title{font-size:76px}
+    .feats{grid-template-columns:1fr 1fr}
+    .feat.wide{grid-column:1/-1}
+    .nums{grid-template-columns:repeat(4,1fr)}
+  }
+  @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <span class="brand serif"><i aria-hidden="true"></i>知点</span>
+    <a class="gh" href="https://github.com/Simonkimbal/zhidian" rel="noopener">GitHub&nbsp;↗</a>
+  </header>
+
+  <section class="hero">
+    <span class="eyebrow">家庭与同伴共用的学习数据 HUB</span>
+    <h1 class="title serif"><u>知点</u></h1>
+    <p class="slogan serif">知识的断点，进步的支点。</p>
+    <p class="lede">把「拍题 → 订正 → 重做 → 讲题 → 沉淀」做成一条不丢数据、可回看、可上榜的闭环。</p>
+    <a class="cta" href="demo/index.html">进入演示 <span aria-hidden="true">→</span></a>
+    <p class="hint">免登录 · 数据只存在你手机的浏览器里 · 约 1 分钟走一遍</p>
+    <div class="chips" aria-label="产品要素">
+      <span class="chip">微信小程序 · 25 页</span>
+      <span class="chip">Web 深度工作台</span>
+      <span class="chip">云数据库 + 本地缓存</span>
+      <span class="chip">多模型 AI 引擎</span>
+      <span class="chip">MIT 开源</span>
+    </div>
+  </section>
+
+  <div class="note">
+    <b>关于这个演示</b>
+    这里是「演示模式」：预置 5 道演示错题、内置示例 AI，<b>不上传任何数据</b>；你在演示里的操作只保存在这台设备的浏览器中，关掉或换设备即重新开始。想接真实 AI 与云同步，见仓库 README 的「快速开始」。
+  </div>
+
+  <div class="shots" aria-label="界面截图，可左右滑动">
+    <div class="rail">
+      <figure class="shot"><img src="screenshots/01-home.png" alt="知点首页：拍一道错题、专题测试、组卷打印" loading="lazy" width="780" height="1688"><figcaption><b>首页</b>拍题入口 · 专题测试 · 组卷打印</figcaption></figure>
+      <figure class="shot"><img src="screenshots/03-result.png" alt="识别结果页：原卷大图与文字版题干" loading="lazy" width="780" height="1688"><figcaption><b>识别结果</b>原卷大图 + 文字题干，逐字核对</figcaption></figure>
+      <figure class="shot"><img src="screenshots/06-qdetail.png" alt="题目详情：康奈尔三区与圈画讲解" loading="lazy" width="780" height="1688"><figcaption><b>题目详情</b>康奈尔三区 + 五类圈画</figcaption></figure>
+      <figure class="shot"><img src="screenshots/07-topic-done.png" alt="专题自测完成页：正确率与逐题回顾" loading="lazy" width="780" height="1688"><figcaption><b>专题自测</b>总体评价 · 逐题回顾 · 错题入本</figcaption></figure>
+      <figure class="shot"><img src="screenshots/08-insight.png" alt="学情页：19 周热力图与学科知识树" loading="lazy" width="780" height="1688"><figcaption><b>学情</b>19 周热力图 + 学科知识树</figcaption></figure>
+      <figure class="shot"><img src="screenshots/09-settings-dark.png" alt="系统配置：主题皮肤与无障碍设置" loading="lazy" width="780" height="1688"><figcaption><b>系统配置</b>6 套皮肤 × 明暗两态</figcaption></figure>
+    </div>
+  </div>
+
+  <section class="blk" aria-labelledby="h-loop">
+    <h2 id="h-loop" class="serif">一条不丢数据的闭环</h2>
+    <p class="sub">每一步都落成一条事件，只追加、不改写 —— 所以随时能回看、能复盘。</p>
+    <div class="loop">
+      <div class="st"><em>01</em><b>拍题 / 相册</b><span>切图 → 带图识别，多题可分拣</span></div>
+      <div class="st"><em>02</em><b>康奈尔订正</b><span>线索栏 / 订正栏 / 总结栏 + 五类圈画</span></div>
+      <div class="st"><em>03</em><b>纸条重做</b><span>遮住答案重做，连续三次答对算掌握</span></div>
+      <div class="st"><em>04</em><b>同伴讲题</b><span>讲题状态机 + 三级提示阶梯</span></div>
+      <div class="st"><em>05</em><b>沉淀上榜</b><span>学情三层 + 五赛道英雄榜 + 技能柜</span></div>
+    </div>
+  </section>
+
+  <section class="blk" aria-labelledby="h-feat">
+    <h2 id="h-feat" class="serif">九个功能亮点</h2>
+    <p class="sub">规则以代码为准；截图与文案均为 2026-12 版本。</p>
+    <div class="feats">
+      <div class="feat"><h3><i>01</i>拍照录入六阶段</h3><p>切图 → 识别 → 选题 → 核对 → 确认 → 入库。识别阶段<b>答案字段一律留空</b>，以图为准、绝不编造作答；题干或答案乱码会被最终闸门拦下。</p></div>
+      <div class="feat"><h3><i>02</i>康奈尔三区详情</h3><p>线索栏 / 订正栏 / 总结栏。五类圈画：<b>已知条件、所求目标、关键数值、隐藏条件、考点词</b>，标注必须能在题干原文里命中。</p></div>
+      <div class="feat"><h3><i>03</i>错因五类 · 可自定义</h3><p>错因<b>不可跳过</b>；事后可修订，修订以追加事件完成、不改历史。自定义错因只作为「其他」下的自由文本。</p></div>
+      <div class="feat"><h3><i>04</i>专题自测</h3><p>学年 × 学科 × 知识点 × 题量（1·3·5·10·20）× 题型多维组题；逐题后台判定，<b>答错自动进错题本</b>。</p></div>
+      <div class="feat"><h3><i>05</i>组卷打印</h3><p>四个题型步进器组卷 → 生成 A4 试卷：分页、题号连续、答题留白、<b>答案另起一页</b>，可下载或直接打印。</p></div>
+      <div class="feat"><h3><i>06</i>学情三层</h3><p>19 周 GitHub 式热力图 + 各学科知识树 → 学科知识点列表 → 知识点分析。不给定性标签，只给计数与方向。</p></div>
+      <div class="feat"><h3><i>07</i>学习搭子与费曼讲题</h3><p>微信式对话，可发文字 / 语音 / 图片 / <b>错题卡</b>。讲题闭环：提问 → 认领 → 讲解 → 确认「讲清」→ 讲后独立重做。</p></div>
+      <div class="feat"><h3><i>08</i>英雄榜五条赛道</h3><p>战力 / 装备 / 伙伴 / 公会 / 副本；段位六档 + 掉段保护，按四级区域 × 年级分榜，周榜 + 赛季。<b>匿名、不出现真名与备注</b>。</p></div>
+      <div class="feat wide"><h3><i>09</i>AI 技能柜</h3><p>收录可复用的讲题 / 提示技能卡：未标注来源、自蒸馏缺依赖、营销广告词一律拒收；Jaccard ≥ 0.8 去重；三级计分 1 / 3 / 5。</p></div>
+    </div>
+  </section>
+
+  <section class="blk" aria-labelledby="h-num">
+    <h2 id="h-num" class="serif">一些可验证的数字</h2>
+    <p class="sub">全部可在仓库里复跑，命令见 README「验证」一节。</p>
+    <div class="nums">
+      <div class="num"><b>169</b><span>核心层单测全过</span></div>
+      <div class="num"><b>225</b><span>阶段断言 1–5 全过</span></div>
+      <div class="num"><b>6 / 6</b><span>带图求解成功（纯文字 0 / 3）</span></div>
+      <div class="num"><b>2 / 3</b><span>六个模型横评答案一致</span></div>
+    </div>
+  </section>
+
+  <div class="enter-again">
+    <a class="cta" href="demo/index.html">进入演示 <span aria-hidden="true">→</span></a>
+  </div>
+
+  <footer>
+    <nav>
+      <a href="https://github.com/Simonkimbal/zhidian" rel="noopener">GitHub 仓库</a>
+      <a href="https://github.com/Simonkimbal/zhidian/blob/main/docs/features.md" rel="noopener">功能详版</a>
+      <a href="https://github.com/Simonkimbal/zhidian/blob/main/docs/architecture.md" rel="noopener">架构说明</a>
+      <a href="https://github.com/Simonkimbal/zhidian/blob/main/docs/copy.md" rel="noopener">文案素材</a>
+    </nav>
+    <div>知点 Zhidian · MIT License · 知识的断点，进步的支点。</div>
+  </footer>
+</div>
+
+</body>
+</html>
