@@ -1,0 +1,18 @@
+/* 知识点分析：对应网页版 view-kpanalysis */
+.chart-title { font-size: 30rpx; font-weight: 600; color: var(--zd-text); margin: 16rpx 0 12rpx; }
+.chart-legend { display: flex; gap: 24rpx; font-size: 22rpx; color: var(--zd-muted); margin-bottom: 12rpx; }
+.chart-legend view { display: flex; align-items: center; gap: 8rpx; }
+.chart-legend .lg { width: 18rpx; height: 18rpx; border-radius: 2rpx; display: inline-block; }
+.chart-legend .lg.captured { background: #694d22; }
+.chart-legend .lg.ok { background: #7e7140; }
+.chart-legend .lg.ng { background: #8f4e44; }
+.chart-scroll { width: 100%; white-space: nowrap; }
+.bar-wrap { position: relative; }
+.bar-canvas { display: block; }
+.bar-hit { position: absolute; top: 0; width: 40px; height: 194px; }
+.chart-empty { font-size: 24rpx; color: var(--zd-muted); text-align: center; padding: 40rpx 0; }
+.chart-hint { font-size: 22rpx; color: var(--zd-muted); line-height: 1.6; margin-top: 16rpx; }
+.pie-canvas { width: 180px; height: 180px; display: block; margin: 0 auto; }
+.pie-legend { display: flex; flex-wrap: wrap; gap: 16rpx 24rpx; margin-top: 20rpx; }
+.pie-item { display: flex; align-items: center; gap: 10rpx; font-size: 24rpx; color: var(--zd-text); }
+.pie-item i { width: 16rpx; height: 16rpx; border-radius: 2rpx; flex: none; }

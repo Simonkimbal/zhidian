@@ -1,0 +1,51 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/wrongbook/wrongbook",
+    "pages/partner/partner",
+    "pages/insights/insights",
+    "pages/capture/capture",
+    "pages/confirm/confirm",
+    "pages/question/detail",
+    "pages/topic/config",
+    "pages/topic/run",
+    "pages/topic/result",
+    "pages/paper/paper",
+    "pages/chat/chat",
+    "pages/settings/settings",
+    "pages/skills/skills",
+    "pages/login/login",
+    "pages/rank/rank",
+    "pages/profile/profile",
+    "pages/redo/redo",
+    "pages/reflow/reflow",
+    "pages/parent/parent",
+    "pages/kpa/kpa",
+    "pages/crop/crop",
+    "pages/result/result",
+    "pages/ai-chat/ai-chat",
+    "pages/variant/variant"
+  ],
+  "window": {
+    "navigationBarTitleText": "知点",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f4f6f8",
+    "backgroundTextStyle": "light"
+  },
+  "tabBar": {
+    "color": "#7b8794",
+    "selectedColor": "#1f4e79",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      { "pagePath": "pages/home/home", "text": "首页" },
+      { "pagePath": "pages/wrongbook/wrongbook", "text": "错题本" },
+      { "pagePath": "pages/partner/partner", "text": "搭子" },
+      { "pagePath": "pages/insights/insights", "text": "学情" }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

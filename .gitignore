@@ -1,0 +1,21 @@
+# 依赖
+node_modules/
+
+# 构建 / 运行产物
+webapp/app/out/
+miniprogram/.workbuddy/
+*.genie
+
+# 本地凭证与个人配置（绝不入库）
+.env
+.env.*
+*.key
+*.pem
+.ai-key
+.workbuddy/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

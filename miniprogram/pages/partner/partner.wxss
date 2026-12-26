@@ -1,0 +1,19 @@
+/* 顶部四个功能切换，避免与底部 tabBar 视觉重叠 */
+.tabs { display: flex; background: var(--zd-card, #fff); border-radius: 999rpx; padding: 8rpx; margin-bottom: 24rpx; }
+.tab { flex: 1; text-align: center; padding: 14rpx 0; font-size: 25rpx; color: var(--zd-muted, #7b8794); border-radius: 999rpx; }
+.tab.on { background: var(--zd-primary, #1f4e79); color: #fff; font-weight: 600; }
+.contact { display: flex; align-items: center; padding: 20rpx 0; border-bottom: 1rpx solid #edf0f3; }
+.contact:last-child { border-bottom: none; }
+.avatar { width: 72rpx; height: 72rpx; border-radius: 50%; background: #eaf2ff; color: #1f4e79; text-align: center; line-height: 72rpx; font-weight: 700; margin-right: 18rpx; }
+.contact-main { flex: 1; }
+.arrow { color: #9aa5b1; font-size: 36rpx; }
+.plain-row { display: flex; justify-content: space-between; align-items: center; padding: 20rpx 0; border-bottom: 1rpx solid #edf0f3; }
+.rank-row { display: flex; align-items: center; gap: 16rpx; padding: 18rpx 0; border-bottom: 1rpx solid #edf0f3; }
+.rank-row.me { background: #f0f7ff; border-radius: 12rpx; padding-left: 12rpx; }
+.rank-no { width: 44rpx; height: 44rpx; border-radius: 50%; background: #f0f2f5; text-align: center; line-height: 44rpx; color: #52606d; }
+.tip { margin-bottom: 12rpx; }
+.rank-preview { margin-top: 12rpx; }
+.rank-preview .rank-row { border-bottom: 1rpx solid #edf0f3; }
+.code { font-size: 20rpx; color: #9aa5b1; flex: 1; }
+.lb-score { color: #1f4e79; font-weight: 700; }
+.mt { margin-top: 16rpx; }

@@ -1,0 +1,80 @@
+<view style="{{themeStyle}}" class="page">
+
+  <!-- ① 总览：活跃热力图 + 学科卡片（与网页版 insightHome 同构） -->
+  <block wx:if="{{layer === 'home'}}">
+    <view class="card heat-card">
+      <view class="card-label">{{heatLabel}}</view>
+      <view class="heat-wrap">
+        <view class="heat-dows">
+          <text class="heat-dow" style="top:16px">一</text>
+          <text class="heat-dow" style="top:48px">三</text>
+          <text class="heat-dow" style="top:80px">五</text>
+        </view>
+        <view class="heat-board">
+          <view class="heat-month-row">
+            <view class="heat-spacer"></view>
+            <view class="heat-month" wx:for="{{heatCols}}" wx:key="index" style="left:{{22 + index * 16}}px">{{item.month}}</view>
+          </view>
+          <view class="heat-cols">
+            <view class="heat-col" wx:for="{{heatCols}}" wx:for-item="col" wx:key="index">
+              <view class="heat-cell lv{{cell.level}}" wx:for="{{col.cells}}" wx:for-item="cell" wx:key="date"
+                bindtap="onHeatCell" data-date="{{cell.date}}" data-total="{{cell.total}}" data-label="{{cell.label}}"></view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="heat-stats">{{heatStats}}</view>
+      <view class="heat-legend"><text>少</text><i class="lv0"></i><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i><text>多</text></view>
+      <view class="chart-hint">每格是一天；颜色深浅表示当天录入、练习、自测的事件条数。空白代表那天没有记录。点按有记录的格子查看当天学习记录。</view>
+    </view>
+
+    <view class="card-label">按学科查看学习情况</view>
+    <view class="chart-hint">点任意学科卡片进入该学科的知识点列表。</view>
+
+    <view class="subj-card" wx:for="{{subjects}}" wx:key="id" bindtap="onSubject" data-id="{{item.id}}">
+      <view class="subj-head">
+        <view class="bar"></view>
+        <b>{{item.name}}</b>
+        <text class="cnt">{{item.kpCount}} 个知识点 · 录入 {{item.captured}} 题</text>
+        <text class="go">›</text>
+      </view>
+      <view class="subj-body">
+        <view class="sc-tree">
+          <view class="tree-root"><text>知识点</text><b>{{item.kpCount}}</b></view>
+          <view class="tree-branches">
+            <view class="tb" wx:for="{{item.branches}}" wx:for-item="b" wx:key="label">
+              <text class="tb-label">{{b.label}}</text>
+              <text class="tb-value" style="color:{{b.color}}">{{b.value}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="sc-pie">
+          <canvas type="2d" id="{{item.pieId}}" class="pie-canvas"></canvas>
+        </view>
+      </view>
+      <view class="subj-leg">
+        <view class="leg-item" wx:for="{{item.legend}}" wx:for-item="lg" wx:key="name">
+          <i style="background:{{lg.color}}"></i>{{lg.name}} {{lg.count}}
+        </view>
+        <view wx:if="{{!item.legend.length}}" class="muted">暂无错因数据</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- ② 学科知识点列表（与网页版 insightSubjectLayer 同构） -->
+  <block wx:else>
+    <view class="back" bindtap="onBack">‹ 返回学情总览</view>
+    <view class="card-label">{{subjectTitle}}</view>
+    <view class="kp-group" wx:for="{{groups}}" wx:key="unit">
+      <view class="kp-group-title">{{item.unit}}</view>
+      <view class="kp-item" wx:for="{{item.items}}" wx:for-item="it" wx:key="id"
+        bindtap="onKp" data-id="{{it.id}}" data-count="{{it.count}}">
+        <view class="kp-name-wrap">
+          <text class="kp-name">{{it.name}}</text>
+          <text wx:if="{{it.parentName}}" class="kp-parent">{{it.parentName}}</text>
+        </view>
+        <text class="badge {{it.badgeClass}}">{{it.badge}}</text>
+      </view>
+    </view>
+  </block>
+</view>

@@ -1,0 +1,44 @@
+<view style="{{themeStyle}}" class="page">
+  <view class="card">
+    <view class="section-title">外部 AI 回答回流</view>
+    <view class="sub">把你在 DeepSeek / 豆包 / 千问问到的答案粘贴或截图进来，知点按固定契约解析为一道错题，你一键确认即可入库。</view>
+    <view class="hr"></view>
+    <picker mode="selector" range="{{platforms}}" value="{{platformIndex}}" bindchange="onPlatform">
+      <view class="picker">来源平台：{{sourcePlatform}}</view>
+    </picker>
+    <textarea class="textarea" placeholder="粘贴外部 AI 的完整回答…" value="{{inputText}}" bindinput="onInput" />
+    <button class="btn btn-ghost btn-block" bindtap="chooseImage">{{imagePath ? '已附截图（点此重选）' : '上传题面截图（以图为准）'}}</button>
+    <image wx:if="{{imagePath}}" class="reflow-img" src="{{imagePath}}" mode="widthFix" />
+    <button class="btn btn-primary btn-block mt" loading="{{parsing}}" bindtap="parse">解析为结构化题目</button>
+  </view>
+
+  <!-- 成功：结构化确认卡 -->
+  <view wx:if="{{result && result.ok}}" class="card confirm-card">
+    <view class="card-title">确认入库（可改错因）</view>
+    <view class="row between"><text class="tag">{{result.question.subject}}</text><text class="muted">{{result.question.type}}</text></view>
+    <view class="stem">{{result.question.stem}}</view>
+    <view wx:if="{{result.question.answer}}" class="box"><b>答案：</b>{{result.question.answer}}</view>
+    <view wx:if="{{result.question.analysis}}" class="box gray">{{result.question.analysis}}</view>
+    <view wx:if="{{result.question.keyStep.prompt}}" class="box gray">关键一步：{{result.question.keyStep.prompt}}</view>
+    <view wx:if="{{result.annotations.length}}" class="muted">圈画标注 {{result.annotations.length}} 处（已校验原文命中）</view>
+    <view wx:if="{{result.warnings.length}}" class="warning">提示：{{result.warnings[0] === 'NO_RUBRIC' ? '该题无判分关键词，重做将判为没写到关键一步' : '部分标注被丢弃'}}</view>
+    <view class="hr"></view>
+    <picker mode="selector" range="{{causeNames}}" value="{{causeIndex}}" bindchange="onCause">
+      <view class="picker">错因：{{causeIndex >= 0 ? causeNames[causeIndex] : '请选择'}}</view>
+    </picker>
+    <button class="btn btn-primary btn-block" bindtap="confirm">一键确认入库</button>
+    <view class="muted tip">识别阶段不会编造你的作答；错因需你确认，这是防误判的关键动作。</view>
+  </view>
+
+  <!-- 失败卡：三出口 -->
+  <view wx:if="{{result && !result.ok}}" class="card fail-card">
+    <view class="card-title">解析失败</view>
+    <view class="fail-msg">{{result.message}}</view>
+    <view wx:if="{{result.raw}}" class="raw-box">{{result.raw}}</view>
+    <view class="btn-row">
+      <button class="btn btn-ghost" bindtap="retry">重试</button>
+      <button class="btn btn-ghost" bindtap="retake">重拍</button>
+      <button class="btn btn-primary" bindtap="manual">手动录入</button>
+    </view>
+  </view>
+</view>

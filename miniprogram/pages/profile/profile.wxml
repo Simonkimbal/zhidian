@@ -1,0 +1,111 @@
+<view style="{{themeStyle}}" class="page">
+  <!-- 他人公开主页：只展示榜单公开字段，不读备注、不造私有数据 -->
+  <view wx:if="{{isViewer}}" class="viewer-wrap">
+    <view wx:if="{{!viewer}}" class="card center muted">该玩家信息暂不可用，请返回榜单重试</view>
+    <block wx:else>
+      <view class="card">
+        <view class="section-title">TA 的公开主页</view>
+        <view class="row gap user-row">
+          <view class="avatar big">{{viewer.initial}}</view>
+          <view class="grow">
+            <view class="row between">
+              <b>{{viewer.displayName}}</b>
+              <text wx:if="{{viewer.decoration.title}}" class="title-badge">{{viewer.decoration.title}}</text>
+            </view>
+            <view class="muted">代号 {{viewer.systemCode}}</view>
+            <view class="muted">公开主页只用昵称 + 代号，不显示好友备注</view>
+          </view>
+        </view>
+        <view class="hr"></view>
+        <view class="row between">
+          <view class="stat"><b>{{viewer.rank}}</b><text>本赛道名次</text></view>
+          <view class="stat"><b>{{viewer.score}}</b><text>本赛道分</text></view>
+          <view class="stat"><b>{{viewer.reputation}}</b><text>收到点赞</text></view>
+        </view>
+      </view>
+
+      <view class="card">
+        <view class="card-title">公开赛季战绩</view>
+        <view wx:for="{{seasonRows}}" wx:key="name" class="season-row">
+          <view class="row between"><b>{{item.game}}</b><text class="tag">{{item.tier}}</text></view>
+          <view class="muted">{{item.period}} · {{item.region}} · 第 {{item.rank}} 名 · 分 {{item.score}}</view>
+          <view wx:if="{{viewer.tagLine}}" class="muted">{{viewer.tagLine}}</view>
+        </view>
+        <view class="muted viewer-note">五维雷达、徽章墙与技能柜为本人可见信息，公开主页不展示。</view>
+      </view>
+
+      <view class="btn-row">
+        <button class="btn btn-primary" bindtap="goBack">返回榜单</button>
+      </view>
+    </block>
+  </view>
+
+  <!-- 本人主页（原样保留） -->
+  <view wx:else class="page">
+    <view class="card">
+      <view class="section-title">个人主页</view>
+      <view class="row gap user-row">
+        <view class="avatar big">{{profile.initial}}</view>
+        <view class="grow">
+          <view class="row between">
+            <b>{{profile.displayName}}</b>
+            <text wx:if="{{profile.decoration.title}}" class="title-badge">{{profile.decoration.title}}</text>
+          </view>
+          <view class="muted">代号 {{profile.systemCode}}</view>
+          <view class="muted">公开榜只用昵称 + 代号，不显示好友备注</view>
+        </view>
+      </view>
+      <view class="hr"></view>
+      <view class="row between">
+        <view class="stat"><b>{{likesReceived}}</b><text>收到点赞</text></view>
+        <view class="stat"><b>{{cabinet.count}}</b><text>技能卡</text></view>
+        <view class="stat"><b>{{badges.length}}</b><text>徽章</text></view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">五维雷达 · 描述性派生分（非能力定性）</view>
+      <canvas id="radarCanvas" type="2d" class="radar-canvas"></canvas>
+      <view class="radar-legend">
+        <view wx:for="{{radarLabels}}" wx:key="name" class="legend-item">{{item.name}} {{item.score}}</view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">赛季战绩与段位</view>
+      <view wx:for="{{seasonRows}}" wx:key="name" class="season-row">
+        <view class="row between"><b>{{item.game}}</b><text class="tag">{{item.tier}}</text></view>
+        <view class="muted">分 {{item.score}} · {{item.tags[0] || ''}} {{item.tags[1] ? '· ' + item.tags[1] : ''}}</view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">徽章墙</view>
+      <view wx:if="{{badges.length === 0}}" class="muted">还没有徽章，去英雄榜争取前三装扮</view>
+      <view class="badge-grid">
+        <view wx:for="{{badges}}" wx:key="name" class="badge-item">
+          <view class="badge-icon">{{item.icon}}</view>
+          <view class="badge-name">{{item.name}}</view>
+          <view class="muted">{{item.desc}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="row between">
+        <view class="card-title">技能柜（{{cabinet.count}}）</view>
+        <text class="sub" bindtap="goSkills">管理 ›</text>
+      </view>
+      <view wx:if="{{cabinet.list.length === 0}}" class="muted">还没有技能卡，去 AI 技能柜提交一张</view>
+      <view wx:for="{{cabinet.list}}" wx:key="id" class="skill-item" data-id="{{item.id}}" bindtap="openSkill">
+        <view class="row between"><b>{{item.name}}</b><text class="tag">{{item.type}}</text></view>
+        <view class="muted">{{item.scene}} · 被采纳 {{item.adopt_count || 0}} · 被调用 {{item.call_count || 0}}</view>
+      </view>
+    </view>
+
+    <view class="btn-row">
+      <button class="btn btn-primary" bindtap="goRank">英雄榜</button>
+      <button class="btn btn-ghost" bindtap="goSettings">设置</button>
+    </view>
+  </view>
+</view>

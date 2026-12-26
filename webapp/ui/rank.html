@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>知点 · 多维榜单与技能柜</title>
+<link rel="stylesheet" href="vendor/styles.css">
+<style>
+  .zd-app{max-width:560px;margin:0 auto;padding:14px 14px 80px;font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:var(--text,#222)}
+  .zd-app h1{font-size:18px;margin:4px 0 2px}
+  .zd-app .sub{font-size:12px;color:var(--text-sub,#888);margin-bottom:14px}
+  .zd-card{background:var(--paper,#fff);border:1px solid var(--line,#e5e5e5);border-radius:12px;padding:14px;margin-bottom:12px}
+  .zd-card h3{font-size:14px;margin:0 0 10px}
+  .zd-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+  .zd-row label{font-size:12px;color:var(--text-sub,#888)}
+  select,input,textarea,button{font-family:inherit;font-size:14px}
+  select,input,textarea{border:1px solid var(--line,#ddd);border-radius:8px;padding:8px;background:var(--paper,#fff);color:var(--text,#222)}
+  .btn{border:1px solid var(--accent,#409eff);color:var(--accent,#409eff);background:transparent;border-radius:8px;padding:8px 14px;cursor:pointer;margin:2px}
+  .btn.primary{background:var(--accent,#409eff);color:#fff}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .stat{font-size:12px;color:var(--text-sub,#777);line-height:1.8}
+  .tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:10px;background:#eee;margin:2px}
+  .tag.gold{background:rgba(230,180,50,.2);color:#a8720a}
+  .tag.ok{background:rgba(64,184,96,.15);color:#2a8a45}
+  .tag.no{background:rgba(220,80,80,.15);color:#c33}
+  .lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+  .lane{border:1px solid var(--line,#e5e5e5);border-radius:10px;padding:10px;cursor:pointer;text-align:center}
+  .lane.sel{border-color:var(--accent,#409eff);background:rgba(64,158,255,.08)}
+  .lane .ln{font-size:13px;font-weight:600}
+  .lane .ld{font-size:10px;color:var(--text-sub,#999);margin-top:4px;line-height:1.4}
+  .lbrow{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line,#f0f0f0);font-size:13px}
+  .lbrow .rk{width:22px;text-align:center;font-weight:700;color:var(--text-sub,#888)}
+  .lbrow.top .rk{color:#d48a00}
+  .lbrow .who{flex:1;min-width:0}
+  .lbrow .who b{font-size:13px}
+  .lbrow .who .code{font-size:10px;color:var(--text-sub,#999)}
+  .lbrow .sc{font-weight:700;color:var(--accent,#409eff)}
+  .lbrow .like{font-size:11px;color:#c60;border:none;background:transparent;cursor:pointer}
+  .me-row{background:rgba(64,158,255,.08);border-radius:8px}
+  .skillcard{border:1px solid var(--line,#e5e5e5);border-radius:10px;padding:10px;margin-bottom:8px}
+  .skillcard h4{margin:0 0 6px;font-size:13px}
+  .skillcard .meta{font-size:11px;color:var(--text-sub,#777);line-height:1.7}
+</style>
+</head>
+<body>
+<div class="zd-app">
+  <h1>知点 · 多维榜单与技能柜</h1>
+  <div class="sub">五条独立赛道（不设总榜）· 量×质防刷 · 点赞只进声望 · 公开榜匿名不读备注 · AI 技能柜三级计分</div>
+
+  <div class="zd-card">
+    <h3>① 榜单大厅（选择赛道）</h3>
+    <div class="lanes" id="lanes"></div>
+    <div class="zd-row" style="margin-top:10px">
+      <label>区域</label>
+      <select id="regionSel"><option value="district">区级</option><option value="city">市级</option><option value="province">省级</option><option value="national">全国</option></select>
+      <label>周期</label>
+      <select id="periodSel"><option value="week">周榜</option><option value="season">赛季</option></select>
+      <label>身份</label>
+      <select id="ctxSel"><option value="public">公开榜</option><option value="familiar">熟人榜</option></select>
+    </div>
+  </div>
+
+  <div class="zd-card">
+    <h3>② 榜单前十（<span id="boardDim">战力</span>）<span class="tag" id="boardMeta"></span></h3>
+    <div id="board"></div>
+    <div id="meSlot" style="margin-top:8px"></div>
+    <div class="zd-row" style="margin-top:10px">
+      <button class="btn" id="likeBtn">给榜首点赞（只加声望）</button>
+      <button class="btn" id="privacyBtn">切换：隐藏我的精确区域</button>
+    </div>
+    <div class="stat" id="privacyBox"></div>
+  </div>
+
+  <div class="zd-card">
+    <h3>③ AI 技能柜（提交→采纳→引用后独立做对）</h3>
+    <div class="zd-row">
+      <input id="skName" placeholder="技能名（如 辅助线讲解）" style="flex:1;min-width:140px">
+      <select id="skType"><option>提示词</option><option>外部AI工具</option><option>自蒸馏skill</option><option>答题工具</option></select>
+    </div>
+    <div class="zd-row">
+      <input id="skScene" placeholder="场景（如 初中几何）" style="width:130px">
+      <input id="skRef" placeholder="来源/依赖（自蒸馏必填）" style="flex:1;min-width:120px">
+    </div>
+    <div class="zd-row">
+      <button class="btn primary" id="skSubmitBtn">提交技能卡</button>
+      <button class="btn" id="skAdoptBtn">同学采纳（反馈有用）</button>
+      <button class="btn" id="skEffectBtn">引用后独立做对</button>
+    </div>
+    <div id="skCab"></div>
+  </div>
+</div>
+
+<script src="vendor/data.js"></script>
+<script src="vendor/datasource.js"></script>
+<script src="vendor/identity.js"></script>
+<script src="vendor/rank.js"></script>
+<script src="vendor/skills.js"></script>
+<script src="vendor/seed.js"></script>
+<script src="vendor/sharedstore.js"></script>
+<script>
+(function(){
+  var $ = function(id){return document.getElementById(id);};
+  if (window.ZD_SHARED_STORE) window.ZD_SHARED_STORE.ensureSeed();
+  var store=window.ZD_SHARED_STORE?window.ZD_SHARED_STORE.get():(function(){var m={};return{getItem:function(k){return m[k]||null;},setItem:function(k,v){m[k]=v;},removeItem:function(k){delete m[k];}};})();
+  var src=new ZD_SOURCES.LocalDataSource(store);
+  var idApi=ZD_IDENTITY.createIdentity(src,{});
+  var rankApi=ZD_RANK.createRank(src,{});
+  var skApi=ZD_SKILLS.createSkills(src,{});
+  var ME='U-A';
+  var season='2026-W49';
+  var selDim='power';
+  var hideRegion=false;
+
+  // 演示种子数据：五维各若干快照，覆盖公开/熟人榜单
+  var seed=[
+    {uid:'U-A',nickname:'追风少年',system_code:'ZD-AAAA-01'},
+    {uid:'U-B',nickname:'风一样的你',system_code:'ZD-BBBB-02'},
+    {uid:'U-C',nickname:'夜航星',system_code:'ZD-CCCC-03'}
+  ];
+  var seeds={
+    power:[18,12,9], equip:[24,15,7], partner:[10,6,3], guild:[14,11,4], dungeon:[8,5,2]
+  };
+  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function nameOf(uid){
+    var p=seed.filter(function(x){return x.uid===uid;})[0]||{nickname:'匿名玩家',system_code:null};
+    return p;
+  }
+
+  async function seedRanks(){
+    var rows=await src.getRanks();
+    if(Object.keys(rows).length) return;
+    for(var i=0;i<seed.length;i++){
+      for(var d=0;d<ZD_RANK.DIM_KEYS.length;d++){
+        var dim=ZD_RANK.DIM_KEYS[d];
+        await src.putRank({
+          uid:seed[i].uid, season:season, period:'week', dimension:dim,
+          score:seeds[dim][i], quantity:seeds[dim][i], quality:1,
+          tags:['示例'+dim], tier:ZD_RANK.tierOf(seeds[dim][i]).name,
+          region_level:'district', region:{city:'某市',district:'某区'}, grade:'六年级',
+          nickname:seed[i].nickname, system_code:seed[i].system_code, reward:{}, settled_at:Date.now()
+        });
+      }
+    }
+  }
+
+  function renderLanes(){
+    $('lanes').innerHTML=ZD_RANK.DIMENSIONS.map(function(d){
+      return '<div class="lane'+(d.key===selDim?' sel':'')+'" data-dim="'+d.key+'">'+
+        '<div class="ln">'+esc(d.game)+'</div><div class="ld">'+esc(d.desc)+'</div></div>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('.lane'),function(el){
+      el.onclick=function(){selDim=el.getAttribute('data-dim');renderLanes();renderBoard();};
+    });
+  }
+
+  function allRows(){
+    // 直接从数据源快照取（异步加载后缓存）
+    return window._rankRows||[];
+  }
+  async function loadRows(){
+    var all=await src.getRanks();
+    window._rankRows=Object.keys(all).map(function(k){return all[k];});
+  }
+
+  async function renderBoard(){
+    await loadRows();
+    var level=$('regionSel').value;
+    var period=$('periodSel').value;
+    var ctx=$('ctxSel').value;
+    var usedSeason=period==='season'?'S2026-Q4':season;
+    var displayNames=function(rows,c){
+      return rows.map(function(r){
+        var p=nameOf(r.uid);
+        var remark=(ctx==='familiar'&&r.uid==='U-B')?'同桌小美':null;
+        return {uid:r.uid,name:remark||p.nickname,nickname:p.nickname,systemCode:p.system_code,viaRemark:!!remark};
+      });
+    };
+    var likes=await src.getLikes();
+    var board=rankApi.leaderboard(allRows(),{
+      dimension:selDim, season:usedSeason, regionLevel:level, topN:10,
+      context:ctx, me:{uid:ME}, likes:likes, displayNames:displayNames
+    });
+    // 演示快照都用 week 赛季，赛季视图给空提示
+    var dimName=ZD_RANK.DIMENSIONS.filter(function(d){return d.key===selDim;})[0].game;
+    $('boardDim').textContent=dimName;
+    $('boardMeta').textContent=(ctx==='public'?'公开榜·匿名':'熟人榜·备注优先')+' / '+level;
+    $('board').innerHTML=board.list.length?board.list.map(function(r){
+      return '<div class="lbrow'+(r.top3?' top':'')+'">'+
+        '<div class="rk">'+r.rank+'</div>'+
+        '<div class="who"><b>'+esc(r.name)+'</b>'+(r.viaRemark?' <span class="tag ok">我的备注</span>':'')+
+          '<div class="code">'+esc(r.systemCode||'')+' · '+esc(r.tier)+' · '+esc((r.tags||[]).join(' / '))+'</div></div>'+
+        '<div class="sc">'+r.score+'</div>'+
+        '<button class="like" data-uid="'+esc(r.uid)+'">♥ '+r.reputation+'</button></div>';
+    }).join(''):'<div class="stat">该周期暂无结算数据（演示种子为周榜，切回「周榜」查看）。</div>';
+    Array.prototype.forEach.call(document.querySelectorAll('.like'),function(btn){
+      btn.onclick=async function(){
+        await rankApi.like(selDim,usedSeason,btn.getAttribute('data-uid'),ME);
+        renderBoard();
+      };
+    });
+    $('meSlot').innerHTML=board.me
+      ? '<div class="lbrow me-row"><div class="rk">'+board.me.rank+'</div><div class="who"><b>我 · '+esc(board.me.name)+'</b></div><div class="sc">'+board.me.score+'</div></div>'
+      : '<div class="stat">我的位置：未进入该榜前列</div>';
+  }
+
+  async function renderCab(){
+    var cab=await skApi.cabinet(ME,{});
+    if(!cab.count){$('skCab').innerHTML='<div class="stat">还没有技能卡，先在上方提交一张。</div>';return;}
+    $('skCab').innerHTML='<div class="stat" style="margin-top:10px">共 '+cab.count+' 张 · 累计分 '+cab.total+'（基础小而采纳/效果重）</div>'+
+      cab.list.map(function(c){
+        return '<div class="skillcard"><h4>'+esc(c.name)+' <span class="tag">'+esc(c.type)+'</span>'+
+          (c.status==='offline'?'<span class="tag no">待更新</span>':'<span class="tag ok">已上架</span>')+'</h4>'+
+          '<div class="meta">场景：'+esc(c.scene)+'<br>被采纳 '+(c.adopt_count||0)+' · 有用 '+(c.useful_count||0)+
+          ' · 调用 '+(c.call_count||0)+' · 引用后做对 '+(c.effect_count||0)+
+          ' · 好评率 '+c.computed.usefulRate+'% · <b>计分 '+c.computed.score+'</b></div></div>';
+      }).join('');
+  }
+
+  $('skSubmitBtn').onclick=async function(){
+    var r=await skApi.submit(ME,{
+      name:$('skName').value.trim()||'辅助线讲解',
+      type:$('skType').value,
+      scene:$('skScene').value.trim()||'初中几何',
+      usage:'输入题目得到分步提示',
+      recommend:'先给提示不给答案',
+      ref_method:'窗口引用',
+      source_declared:true,
+      ref:$('skRef').value.trim()||'参考公开提示词规范'
+    });
+    if(!r.ok){$('skCab').innerHTML='<div class="tag no">提交失败：'+esc(r.reason)+'</div>';return;}
+    renderCab();
+  };
+  $('skAdoptBtn').onclick=async function(){
+    var all=await src.getSkills();var id=Object.keys(all)[0];
+    if(!id){$('skCab').innerHTML='<div class="tag no">先提交一张卡</div>';return;}
+    var r=await skApi.adopt(id,'U-B','useful');
+    if(!r.ok){$('skCab').innerHTML='<div class="tag no">采纳失败：'+esc(r.reason)+'</div>';return;}
+    renderCab();
+  };
+  $('skEffectBtn').onclick=async function(){
+    var all=await src.getSkills();var id=Object.keys(all)[0];
+    if(!id){$('skCab').innerHTML='<div class="tag no">先提交一张卡</div>';return;}
+    var r=await skApi.recordEffect(id,true);
+    if(!r.ok){$('skCab').innerHTML='<div class="tag no">'+esc(r.reason)+'</div>';return;}
+    renderCab();
+  };
+
+  $('likeBtn').onclick=async function(){
+    await rankApi.like(selDim,season,ME,'U-B');
+    renderBoard();
+  };
+  $('privacyBtn').onclick=async function(){
+    hideRegion=!hideRegion;
+    var levels=ZD_RANK.visibleLevels({hideExactRegion:hideRegion,disableRegionRank:false});
+    $('privacyBox').textContent='可见层级：'+levels.join(' > ')+(hideRegion?'（已隐藏精确区级）':'');
+  };
+  ['regionSel','periodSel','ctxSel'].forEach(function(id){
+    $(id).onchange=renderBoard;
+  });
+
+  (async function init(){await seedRanks();renderLanes();await renderBoard();await renderCab();})();
+})();
+</script>
+</body>
+</html>

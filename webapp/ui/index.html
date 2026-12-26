@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>知点 · 学习数据 HUB（演示）</title>
+<link rel="stylesheet" href="vendor/styles.css">
+<style>
+  .zd-app{max-width:560px;margin:0 auto;padding:18px 14px 90px;font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:var(--text,#222)}
+  .zd-app h1{font-size:20px;margin:2px 0 4px}
+  .zd-app .sub{font-size:12px;color:var(--text-sub,#888);margin-bottom:16px;line-height:1.6}
+  .zd-card{background:var(--card,#fff);border:1px solid var(--line,#e5e5e5);border-radius:14px;padding:16px;margin-bottom:14px}
+  .zd-card h3{font-size:15px;margin:0 0 12px}
+  .badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;background:var(--accent-soft,rgba(163,103,28,.1));color:var(--accent-ink,#8a5410);margin-left:6px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .stat-box{background:var(--bg,#f7f7f5);border-radius:10px;padding:10px 6px;text-align:center}
+  .stat-box .num{font-size:20px;font-weight:700;color:var(--accent-ink,#8a5410)}
+  .stat-box .lbl{font-size:11px;color:var(--text-sub,#888);margin-top:2px}
+  .mods{display:flex;flex-direction:column;gap:10px}
+  .mod{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;
+       border:1px solid var(--line,#e5e5e5);border-radius:12px;padding:12px;background:var(--bg,#f7f7f5)}
+  .mod:active{background:var(--accent-soft)}
+  .mod .ic{width:38px;height:38px;flex:none;border-radius:10px;background:var(--accent-soft);
+           display:flex;align-items:center;justify-content:center;font-size:18px}
+  .mod .txt{flex:1;min-width:0}
+  .mod .txt b{font-size:14px;display:block}
+  .mod .txt span{font-size:11px;color:var(--text-sub,#888);line-height:1.5}
+  .mod .arrow{color:var(--text-sub,#999);font-size:18px}
+  .note{font-size:11px;color:var(--text-sub,#888);line-height:1.7}
+  .btn{border:1px solid var(--accent-ink,#8a5410);color:var(--accent-ink,#8a5410);background:transparent;
+       border-radius:10px;padding:9px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+  .theme-btn{position:absolute;top:14px;right:14px;font-size:12px;padding:6px 10px;
+             border:1px solid var(--line,#ccc);border-radius:8px;background:transparent;color:var(--text);cursor:pointer}
+  .wrap{position:relative}
+</style>
+</head>
+<body>
+<div class="wrap">
+<button class="theme-btn" id="themeBtn">切主题</button>
+<div class="zd-app">
+  <h1>知点 · 学习数据 HUB <span class="badge">演示版</span></h1>
+  <div class="sub">家庭与同伴共用的学习数据 HUB。AI 判断交给外部平台，知点负责把每次学习沉淀为不丢失、可分析、可社交、可上榜的数据资产。<b>下方数据已预置（来自各阶段测试样例）</b>。</div>
+
+  <div class="zd-card">
+    <h3>数据概览 <span class="badge">已加载演示数据</span></h3>
+    <div class="stats" id="stats"></div>
+    <div class="note" id="statNote" style="margin-top:10px"></div>
+  </div>
+
+  <div class="zd-card">
+    <h3>功能模块</h3>
+    <div class="mods">
+      <a class="mod" href="reflow.html">
+        <div class="ic">↻</div>
+        <div class="txt"><b>外部 AI 回流</b><span>粘贴/截图 → 结构化解析 → 一键确认入库（≤3 秒）</span></div>
+        <div class="arrow">›</div>
+      </a>
+      <a class="mod" href="quiz.html">
+        <div class="ic">✎</div>
+        <div class="txt"><b>组卷 · 打印 · 重做</b><span>按薄弱点组卷 → A4 纸卷 → 拍照回传判分 → 家长周报</span></div>
+        <div class="arrow">›</div>
+      </a>
+      <a class="mod" href="explain.html">
+        <div class="ic">☺</div>
+        <div class="txt"><b>同伴讲题 · 身份</b><span>微信式匿名身份 → 提问认领 → 提示阶梯 → 讲清留痕</span></div>
+        <div class="arrow">›</div>
+      </a>
+      <a class="mod" href="rank.html">
+        <div class="ic">♛</div>
+        <div class="txt"><b>多维榜单 · 技能柜</b><span>五赛道匿名榜 → 段位 → AI 技能三级计分</span></div>
+        <div class="arrow">›</div>
+      </a>
+    </div>
+  </div>
+
+  <div class="zd-card">
+    <h3>演示数据管理</h3>
+    <div class="note">所有页面共用同一份浏览器本地数据：在任一页的操作（录入、确认入库、采纳技能、点赞）都会保留，刷新不丢、跨页可见。想回到初始状态可重置。</div>
+    <div style="margin-top:10px"><button class="btn" id="resetBtn">重置为演示数据</button></div>
+    <div class="note" id="resetNote" style="margin-top:8px"></div>
+  </div>
+
+  <div class="note" style="text-align:center;margin-top:6px">
+    知点 MVP · WorkBuddy 托管演示 · 数据仅存于本机浏览器
+  </div>
+</div>
+</div>
+
+<script src="vendor/seed.js"></script>
+<script src="vendor/sharedstore.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var SS = window.ZD_SHARED_STORE;
+
+  function renderStats() {
+    if (!SS) { $('stats').innerHTML = ''; return; }
+    var d = SS.snapshot() || {};
+    var q = d.questions || {}, ev = d.events || [], sk = d.skills || {};
+    var fr = d.friends || {}, rk = d.ranks || {};
+    var masteredKps = {};
+    ev.forEach(function (e) {
+      if (e.e === 'practice_done' && e.ok && e.kp) masteredKps[e.kp] = 1;
+    });
+    var boxes = [
+      { num: Object.keys(q).length, lbl: '题目' },
+      { num: ev.length, lbl: '学习事件' },
+      { num: Object.keys(sk).length, lbl: 'AI技能卡' },
+      { num: Object.keys(fr).length, lbl: '好友' },
+      { num: Object.values(masteredKps).length, lbl: '练习知识点' },
+      { num: Object.keys(rk).length, lbl: '榜单快照' }
+    ];
+    $('stats').innerHTML = boxes.map(function (b) {
+      return '<div class="stat-box"><div class="num">' + b.num + '</div><div class="lbl">' + b.lbl + '</div></div>';
+    }).join('');
+    var profile = d.profile || {};
+    $('statNote').textContent = '当前身份：' + (profile.display_name || '未设置') +
+      '（' + (profile.system_code || '无代号') + '）· 年级 ' + (profile.grade || '未选') +
+      ' · 数据来自回流/组卷/讲题/榜单各阶段测试样例。';
+  }
+
+  $('resetBtn').addEventListener('click', function () {
+    if (!SS) return;
+    SS.reset();
+    renderStats();
+    $('resetNote').textContent = '已重置：题目、事件、好友、讲题、技能、榜单均回到演示初始状态。';
+  });
+
+  // 主题切换（沿用前期明暗主题 token）
+  var root = document.documentElement;
+  $('themeBtn').addEventListener('click', function () {
+    var cur = root.getAttribute('data-theme') || 'light';
+    var next = cur === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('zd_theme', next); } catch (e) {}
+  });
+  try {
+    var saved = localStorage.getItem('zd_theme');
+    if (saved) root.setAttribute('data-theme', saved);
+  } catch (e) {}
+
+  if (SS) SS.ensureSeed();
+  renderStats();
+})();
+</script>
+</body>
+</html>

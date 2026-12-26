@@ -1,0 +1,96 @@
+/* 拍错题工作台：浮层阶段铺满视口，触摸截留在浮层内，不带动页面滚动 */
+.workbench { padding: 0; min-height: 100vh; }
+.overlay { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 60; display: flex; flex-direction: column; background: var(--zd-bg, #f4f6f8); }
+.overlay-head { flex: none; height: 92rpx; box-sizing: border-box; padding: 0 32rpx; display: flex; align-items: center; justify-content: space-between; background: var(--zd-card, #fff); border-bottom: 1rpx solid var(--zd-line, #edf0f3); }
+.overlay-title { font-size: 30rpx; font-weight: 600; color: var(--zd-text, #1f2933); }
+.overlay-close { font-size: 44rpx; color: var(--zd-muted, #9aa5b1); width: 72rpx; text-align: right; }
+.overlay-scroll { flex: 1; min-height: 0; padding: 20rpx 24rpx; box-sizing: border-box; overscroll-behavior: contain; }
+.overlay-foot { flex: none; padding: 18rpx 24rpx calc(24rpx + env(safe-area-inset-bottom)); background: var(--zd-card, #fff); border-top: 1rpx solid var(--zd-line, #edf0f3); }
+
+.btn-row { display: flex; gap: 20rpx; margin: 24rpx 0; }
+.btn-row .btn { flex: 1; }
+.mt { margin-top: 16rpx; }
+.preview { width: 100%; border-radius: 16rpx; margin-top: 12rpx; }
+.placeholder { height: 240rpx; border: 2rpx dashed #cbd5df; border-radius: 16rpx; text-align: center; line-height: 240rpx; color: #9aa5b1; margin-top: 12rpx; }
+.notice { background: #fff8e6; color: #8a6d1f; padding: 18rpx; border-radius: 12rpx; font-size: 24rpx; margin-bottom: 18rpx; }
+.error { color: #c0392b; font-size: 24rpx; margin-top: 16rpx; }
+
+/* 切图：裁切线用 catch 触摸，拖动只改线位不滚动 */
+.crop-stage { position: relative; width: 100%; overflow: hidden; background: #1b2026; border-radius: 12rpx; }
+.crop-source { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.crop-band { position: absolute; left: 0; right: 0; background: rgba(47,214,168,.16); border-top: 1rpx solid rgba(47,214,168,.5); border-bottom: 1rpx solid rgba(47,214,168,.5); pointer-events: none; }
+.crop-line { position: absolute; left: 0; right: 0; height: 2rpx; background: #2fd6a8; z-index: 3; }
+/* 上线贴顶、下线贴底：都用容器内侧定位，100% 时下线不会被 overflow 裁掉 */
+.crop-line.top-line { top: 0; }
+.crop-line.top-line .crop-grip { top: 0; }
+.crop-line.bottom-line { top: auto; }
+.crop-grip { position: absolute; left: 50%; top: -16rpx; width: 80rpx; height: 32rpx; margin-left: -40rpx; background: #2fd6a8; border-radius: 999rpx; }
+.rot-float { position: absolute; top: 50%; margin-top: -40rpx; width: 72rpx; height: 72rpx; line-height: 68rpx; text-align: center; font-size: 44rpx; color: #fff; background: rgba(0,0,0,.5); border-radius: 50%; z-index: 4; }
+.rot-float.left { left: 16rpx; }
+.rot-float.right { right: 16rpx; }
+.crop-tools { display: flex; align-items: flex-start; gap: 12rpx; margin-top: 14rpx; }
+.link { color: #1f4e79; font-size: 24rpx; flex-shrink: 0; }
+.crop-hint { font-size: 21rpx; color: #9aa5b1; flex: 1; line-height: 1.5; }
+.crop-preview { width: 100%; border-radius: 10rpx; border: 1rpx solid #edf0f3; }
+.muted { color: #9aa5b1; font-size: 22rpx; line-height: 1.6; margin-top: 8rpx; }
+.card-label { font-size: 26rpx; font-weight: 600; color: #7b8794; margin-bottom: 14rpx; }
+
+/* 识别中 */
+.scan-card { text-align: center; }
+.scan-thumb { position: relative; width: 100%; height: 360rpx; border-radius: 12rpx; overflow: hidden; background: #1b2026; }
+.scan-img { width: 100%; height: 100%; }
+.scan-line { position: absolute; left: 0; right: 0; top: 0; height: 4rpx; background: #2fd6a8; box-shadow: 0 0 20rpx #2fd6a8; animation: scanmove 1.6s ease-in-out infinite; }
+@keyframes scanmove { 0% { top: 0; } 50% { top: 356rpx; } 100% { top: 0; } }
+.scan-hint { font-size: 26rpx; color: #52606d; margin: 24rpx 0 12rpx; }
+.center { text-align: center; }
+.link.center { display: inline-block; margin-top: 12rpx; }
+.error-text { color: #c0392b; font-size: 26rpx; margin: 12rpx 0; line-height: 1.6; }
+.fail-raw-title { font-size: 24rpx; font-weight: 600; color: #52606d; margin: 16rpx 0 6rpx; }
+.scan-fail .btn { margin-top: 12rpx; }
+
+/* 结果对照：题干在上、裁切原图在下（图尽量大方便核对） */
+.result-figure-img { width: 100%; border-radius: 10rpx; border: 1rpx solid #edf0f3; display: block; }
+.qd-figure-img { width: 100%; border-radius: 10rpx; border: 1rpx solid #edf0f3; }
+.q-stem { font-size: 28rpx; line-height: 1.7; color: #1f2933; font-weight: 600; word-break: break-all; }
+.q-option { font-size: 24rpx; line-height: 1.7; color: #52606d; margin-top: 8rpx; word-break: break-all; }
+.q-answer { font-size: 30rpx; font-weight: 700; color: #2f6b4f; line-height: 1.6; }
+.q-turn { font-size: 24rpx; color: #52606d; margin: 12rpx 0; line-height: 1.6; }
+.q-analysis { font-size: 26rpx; color: #1f2933; line-height: 1.8; margin-top: 12rpx; padding: 16rpx; background: #f7f9fb; border-radius: 12rpx; }
+/* 答案标签右端：下划线文字按钮，只刷新答案，不动题干与其他确认信息 */
+.label-with-action { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14rpx; }
+.label-action { font-size: 24rpx; font-weight: 500; color: #1f4e79; text-decoration: underline; padding: 6rpx 0 6rpx 16rpx; }
+.answer-hint { color: #b26a00; }
+.cause-btns { display: flex; flex-wrap: wrap; gap: 14rpx; }
+.cause-btn { padding: 12rpx 22rpx; background: #f0f2f5; color: #52606d; border-radius: 999rpx; font-size: 24rpx; }
+.cause-btn.on { background: #1f4e79; color: #fff; }
+.custom-box { margin-top: 16rpx; }
+.cause-confirmed { margin-top: 14rpx; color: #2f6b4f; font-size: 24rpx; }
+
+/* 多题选题：题号徽标 + 前 10 字预览 + 勾选 */
+.pick-list { margin: 16rpx 0; }
+.pick-item { display: flex; align-items: center; gap: 16rpx; padding: 18rpx; border-radius: 14rpx; background: #f7f9fb; margin-bottom: 12rpx; border: 2rpx solid transparent; }
+.pick-item.sel { background: #eaf2ff; border-color: #1f4e79; }
+.pick-no { width: 48rpx; height: 48rpx; flex: none; border-radius: 50%; background: #1f4e79; color: #fff; text-align: center; line-height: 48rpx; font-size: 24rpx; }
+.pick-stem { flex: 1; font-size: 26rpx; color: #1f2933; }
+.pick-check { width: 40rpx; text-align: right; color: #2f6b4f; font-size: 30rpx; font-weight: 700; }
+
+/* 批处理进度 */
+.batch-progress { background: #eaf2ff; color: #1f4e79; font-size: 24rpx; padding: 14rpx 20rpx; border-radius: 12rpx; margin-bottom: 18rpx; text-align: center; }
+
+/* 知识点分层树：unit 分组 + 细叶 · / 自建 ◆，点词条选中并展开下级，＋ 新建 */
+.picker { background: #f7f9fb; border-radius: 14rpx; padding: 16rpx 20rpx; font-size: 26rpx; margin: 12rpx 0; }
+.kp-selected { font-size: 24rpx; color: #2f6b4f; margin: 8rpx 0 12rpx; }
+.kp-tree { border: 1rpx solid #edf0f3; border-radius: 12rpx; padding: 8rpx 0; max-height: 560rpx; overflow-y: auto; }
+.kp-row { display: flex; align-items: center; min-height: 56rpx; padding-right: 16rpx; }
+.kp-row.unit { background: #f0f2f5; }
+.kp-row.sel { background: #eaf2ff; }
+.kp-name { flex: 1; font-size: 25rpx; color: #1f2933; }
+.kp-row.unit .kp-name { font-weight: 700; color: #52606d; font-size: 24rpx; }
+.kp-name.leaf { color: #52606d; font-size: 24rpx; }
+.kp-row.custom .kp-name { color: #8a6d1f; }
+.kp-toggle { width: 44rpx; text-align: center; font-size: 24rpx; color: #7b8794; }
+.kp-add { width: 44rpx; text-align: center; font-size: 30rpx; color: #1f4e79; }
+
+.input { width: 100%; box-sizing: border-box; height: 80rpx; line-height: 80rpx; padding: 0 20rpx; background: #f7f9fb; border-radius: 12rpx; font-size: 26rpx; margin: 8rpx 0; }
+
+.hidden-canvas { position: fixed; left: -9999rpx; top: -9999rpx; width: 10rpx; height: 10rpx; }

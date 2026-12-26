@@ -1,0 +1,116 @@
+<view style="{{themeStyle}}" class="page" wx:if="{{detail}}">
+  <canvas id="shareCanvas" type="2d" class="share-canvas" />
+
+  <!-- 一、题面：原卷大图在上、文字版题干在下（网页版 qdFigure 在前的定论）。
+       圈画叠在下方题干文字上，便于和上方原图逐字对照。 -->
+  <view class="card qd-paper">
+    <!-- 题面原卷大图在上，点图全屏可放大缩小 -->
+    <view wx:if="{{figureUrl}}" class="qd-figure paper-lead">
+      <view class="card-label">题面原卷（点图看大图，可放大缩小）</view>
+      <image class="qd-figure-img" src="{{figureUrl}}" mode="widthFix" bindtap="previewFigure" />
+    </view>
+
+    <view class="qd-text-head">
+      <view class="card-label">题目 · 文字版（可核对）</view>
+      <view class="star-btn {{priority ? 'on' : ''}}" bindtap="togglePriority">★</view>
+    </view>
+    <view wx:if="{{isShared}}" class="notice">这是搭子分享给你的错题，首次打开会自动为你建号</view>
+    <!-- 题干：有圈画时按 pos 切段渲染 mark（对齐网页版 paintAnnotatedText），无圈画时纯文本 -->
+    <rich-text wx:if="{{hasAnno}}" class="stem" nodes="{{stemNodes}}"></rich-text>
+    <view wx:else class="stem">{{detail.q.stem}}</view>
+    <view wx:if="{{detail.q.options.length}}" class="options">
+      <view wx:for="{{detail.q.options}}" wx:key="*this" class="opt">{{item}}</view>
+    </view>
+
+    <!-- AI 题干圈画：状态行 + 紧凑两列图例；按用户最新口径不显示重新标注/重新识别入口 -->
+    <view wx:if="{{!isShared}}" class="anno-block">
+      <view wx:if="{{annoBusy}}" class="anno-state">正在圈画题干关键元素…</view>
+      <view wx:elif="{{annoState}}" class="anno-state done">{{annoState}}</view>
+      <view wx:if="{{annoKinds.length}}" class="qd-legend">
+        <view class="qd-legend-head"><text class="qd-legend-title">圈画图例</text><text class="qd-legend-sub">AI 自动标注</text></view>
+        <view class="qd-legend-list">
+          <view wx:for="{{annoKinds}}" wx:key="kind" class="qd-legend-row">
+            <text class="qd-legend-sample" style="{{item.style}}">{{item.kind}}</text>
+            <text class="qd-legend-desc">{{item.desc}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 三、康奈尔三区：线索 / 订正 / 总结，与网页版 qd-cornell + qd-summary 同结构 -->
+  <view class="card qd-cornell">
+    <view class="qd-cue">
+      <view class="qd-cue-head">
+        <view class="card-label">线索栏</view>
+      </view>
+      <view wx:if="{{annoNote}}" class="anno-note">{{annoNote}}</view>
+
+      <view class="qd-field">
+        <text class="field-title">知识点</text>
+        <b class="qd-field-value qd-field-fit {{!isShared ? 'editable' : ''}}" style="font-size:{{kpFont}}rpx" bindtap="toggleKpEdit">{{detail.kpLabel}}</b>
+      </view>
+      <view class="qd-field">
+        <text class="field-title">错因</text>
+        <b class="qd-field-value qd-field-fit {{!isShared ? 'editable' : ''}}" style="font-size:{{causeFont}}rpx" bindtap="toggleCauseEdit">{{detail.causeLabel}}</b>
+      </view>
+      <view class="qd-field"><text class="field-title">本题提醒</text><b class="qd-field-value qd-cue-text">{{cueTip}}</b></view>
+      <view class="qd-field"><text class="field-title">自测问题</text><b class="qd-field-value qd-cue-text">{{selfTest}}</b></view>
+    </view>
+    <view class="qd-notes">
+      <view class="qd-notes-head">
+        <view class="card-label">订正栏</view>
+        <view class="link-btn" bindtap="toggleCovered">{{covered ? '显示订正栏' : '遮住订正栏'}}</view>
+      </view>
+      <view wx:if="{{!covered}}" class="qd-notes-body">
+        <view class="q-answer">{{detail.q.answer || '（暂无答案）'}}</view>
+        <view wx:if="{{detail.q.turn}}" class="q-turn">关键转折：{{detail.q.turn}}</view>
+        <view class="link-btn" bindtap="toggleAnalysis">{{analysisOpen ? '收起完整解析' : '展开完整解析'}}</view>
+        <view wx:if="{{analysisOpen}}" class="q-analysis">{{detail.q.analysis || '（暂无解析）'}}</view>
+      </view>
+      <view wx:if="{{covered}}" class="qd-covered">订正内容已遮住 · 先看线索栏自测</view>
+    </view>
+  </view>
+
+  <view class="card qd-summary">
+    <view class="card-label">总结栏</view>
+    <view class="qd-stats-line">{{statsLine}}</view>
+    <view wx:for="{{timeline}}" wx:key="t" class="timeline-item">
+      <text class="tl-time">{{item.time}}</text><text class="tl-text">{{item.text}}</text>
+    </view>
+  </view>
+
+  <!-- 四、AI 能力：与 AI 讨论 + 生成同知识点试题，两按钮并排 -->
+  <view class="card">
+    <view class="card-title">AI 能力</view>
+    <view class="ai-actions">
+      <view class="btn btn-ghost" bindtap="goDiscuss">与 AI 讨论</view>
+      <view class="btn btn-primary" bindtap="goVariant">生成同知识点试题</view>
+    </view>
+    <view wx:if="{{message}}" class="message">{{message}}</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">练习与操作</view>
+    <button class="btn btn-primary btn-block" bindtap="goRedo">练习相似题 / 纸质卷重做判分</button>
+    <button wx:if="{{!isShared}}" class="btn btn-ghost btn-block mt" open-type="share">发给微信搭子</button>
+    <button wx:if="{{!isShared}}" class="btn btn-danger btn-block mt" bindtap="remove">从错题本中移除该题</button>
+  </view>
+
+  <!-- 分析栏修订浮层：仅错因 / 知识点，本题提醒与自测问题为只读展示 -->
+  <view wx:if="{{showCauseEdit || showKpEdit}}" class="edit-mask" bindtap="closeEdits"></view>
+  <view wx:if="{{showCauseEdit}}" class="edit-sheet">
+    <view class="edit-sheet-head">修改错因（事后弄明白可改）<text class="edit-close" bindtap="toggleCauseEdit">×</text></view>
+    <picker mode="selector" range="{{causeNames}}" value="{{causeIdx}}" bindchange="onCauseChange">
+      <view class="picker">错因：{{causeNames[causeIdx]}}</view>
+    </picker>
+    <view class="edit-tip">点上方一行展开选择，选完即保存，历史记录不改写。</view>
+  </view>
+  <view wx:if="{{showKpEdit}}" class="edit-sheet">
+    <view class="edit-sheet-head">修改知识点<text class="edit-close" bindtap="toggleKpEdit">×</text></view>
+    <picker mode="selector" range="{{kpNames}}" value="{{kpIdx}}" bindchange="onKpChange">
+      <view class="picker">知识点：{{kpNames[kpIdx]}}</view>
+    </picker>
+    <view class="edit-tip">学科内的知识点按单元列出；没有合适的可在录入页新建。</view>
+  </view>
+</view>

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>知点 · 回流确认页</title>
+<link rel="stylesheet" href="vendor/styles.css">
+<style>
+  /* 页面专用补充样式：沿用前期主题变量，窄屏优先 */
+  html,body { margin:0; padding:0; }
+  .rf-wrap { max-width:520px; margin:0 auto; padding:14px 14px 40px; }
+  .rf-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
+  .rf-title { font-size:18px; font-weight:700; color:var(--text); margin:0; }
+  .rf-sub { font-size:12px; color:var(--muted); margin:4px 0 0; line-height:1.5; }
+  .rf-theme { flex:none; border:1px solid var(--line); background:var(--card); color:var(--text);
+    border-radius:999px; padding:6px 12px; font-size:12px; cursor:pointer; }
+  .rf-card { background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px; margin-bottom:12px; }
+  .rf-label { font-size:12px; color:var(--muted); margin:0 0 8px; font-weight:600; }
+  .rf-chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+  .rf-chip { border:1px solid var(--line); background:transparent; color:var(--text);
+    border-radius:999px; padding:6px 12px; font-size:12px; cursor:pointer; }
+  .rf-chip.active { border-color:var(--accent-ink); background:var(--accent-soft); color:var(--accent-ink); font-weight:600; }
+  .rf-textarea { width:100%; box-sizing:border-box; min-height:130px; resize:vertical;
+    border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--text);
+    padding:10px 12px; font-size:13px; line-height:1.6; font-family:inherit; }
+  .rf-textarea:focus { outline:none; border-color:var(--accent-ink); box-shadow:var(--ring); }
+  .rf-samples { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .rf-sample { border:none; background:var(--accent-soft); color:var(--accent-ink);
+    border-radius:8px; padding:6px 10px; font-size:12px; cursor:pointer; }
+  .rf-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .rf-primary { flex:1; min-width:140px; background:var(--accent-fill); color:#fff; border:none;
+    border-radius:10px; padding:12px 16px; font-size:14px; font-weight:600; cursor:pointer; }
+  .rf-primary:active { opacity:.85; }
+  .rf-field { border-bottom:1px solid var(--line); padding:10px 0; }
+  .rf-field:first-child { padding-top:0; }
+  .rf-field:last-child { border-bottom:none; }
+  .rf-kv { display:flex; gap:8px; font-size:13px; line-height:1.6; }
+  .rf-k { flex:none; width:64px; color:var(--muted); }
+  .rf-v { flex:1; color:var(--text); word-break:break-word; }
+  .rf-causes { display:flex; flex-wrap:wrap; gap:6px; }
+  .rf-cause { border:1px solid var(--line); background:transparent; color:var(--text);
+    border-radius:999px; padding:7px 12px; font-size:12px; cursor:pointer; }
+  .rf-cause.preset { border-color:var(--accent-ink); }
+  .rf-cause.selected { background:var(--accent-fill); color:#fff; border-color:var(--accent-fill); }
+  .rf-meta { display:flex; align-items:center; justify-content:space-between; gap:8px;
+    font-size:12px; color:var(--muted); margin-top:12px; padding-top:10px; border-top:1px dashed var(--line); }
+  .rf-timer { font-variant-numeric:tabular-nums; font-weight:600; }
+  .rf-timer.good { color:var(--accent-ink); }
+  .rf-timer.bad { color:#c0392b; }
+  .rf-warn { background:var(--accent-soft); border-left:3px solid var(--accent-ink);
+    border-radius:6px; padding:8px 10px; font-size:12px; color:var(--text); margin-top:10px; line-height:1.5; }
+  .rf-done { text-align:center; padding:18px 10px; }
+  .rf-done-icon { font-size:34px; margin-bottom:8px; }
+  .rf-done-title { font-size:16px; font-weight:700; color:var(--text); margin-bottom:6px; }
+  .rf-done-sub { font-size:12px; color:var(--muted); line-height:1.6; }
+  .rf-events { margin-top:12px; text-align:left; font-size:12px; color:var(--muted); line-height:1.8; }
+  .hidden { display:none !important; }
+  @media (max-width:360px) { .rf-wrap { padding:10px 10px 30px; } .rf-title { font-size:16px; } }
+</style>
+</head>
+<body>
+<div class="rf-wrap">
+  <div class="rf-head">
+    <div>
+      <h1 class="rf-title">回流确认</h1>
+      <p class="rf-sub">外部 AI 回答 → 结构化入库 · 确认动作目标 ≤3 秒</p>
+    </div>
+    <button class="rf-theme" id="themeBtn" type="button">深色</button>
+  </div>
+
+  <!-- 阶段一：输入 -->
+  <section id="stageInput">
+    <div class="rf-card">
+      <p class="rf-label">① 选择来源平台</p>
+      <div class="rf-chips" id="platforms">
+        <button class="rf-chip active" data-p="deepseek" type="button">DeepSeek</button>
+        <button class="rf-chip" data-p="doubao" type="button">豆包</button>
+        <button class="rf-chip" data-p="qianwen" type="button">千问</button>
+        <button class="rf-chip" data-p="other" type="button">其他</button>
+      </div>
+      <p class="rf-label">② 粘贴外部 AI 的回答（可直接用下方样例）</p>
+      <textarea class="rf-textarea" id="rawInput" placeholder="把 DeepSeek / 豆包 / 千问 的回答整段复制进来…"></textarea>
+      <div class="rf-samples">
+        <button class="rf-sample" data-s="solve" type="button">样例：解答题</button>
+        <button class="rf-sample" data-s="objective" type="button">样例：选择题</button>
+        <button class="rf-sample" data-s="fail" type="button">样例：解析失败</button>
+      </div>
+      <div class="rf-row">
+        <button class="rf-primary" id="parseBtn" type="button">解析为结构化字段</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 阶段二：结构化确认 -->
+  <section id="stagePreview" class="hidden">
+    <div class="rf-card">
+      <p class="rf-label">结构化结果 · 请确认</p>
+      <div class="rf-field"><div class="rf-kv"><span class="rf-k">题干</span><span class="rf-v" id="pvStem"></span></div></div>
+      <div class="rf-field"><div class="rf-kv"><span class="rf-k">答案</span><span class="rf-v" id="pvAnswer"></span></div></div>
+      <div class="rf-field"><div class="rf-kv"><span class="rf-k">知识点</span><span class="rf-v" id="pvKp"></span></div></div>
+      <div class="rf-field"><div class="rf-kv"><span class="rf-k">学科</span><span class="rf-v" id="pvSubject"></span></div></div>
+      <div class="rf-field"><div class="rf-kv"><span class="rf-k">题型</span><span class="rf-v" id="pvType"></span></div></div>
+      <div class="rf-field">
+        <p class="rf-label" style="margin-bottom:8px">错因（必选，一级即可）</p>
+        <div class="rf-causes" id="causeBtns"></div>
+      </div>
+      <div id="pvWarn"></div>
+      <div class="rf-meta">
+        <span id="pvPlatform"></span>
+        <span class="rf-timer" id="pvTimer">决策 0.0s</span>
+      </div>
+      <div class="rf-row">
+        <button class="rf-primary" id="confirmBtn" type="button">确认入库</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 失败卡 -->
+  <section id="stageFail" class="hidden">
+    <div class="rf-card scan-fail">
+      <p class="card-label" id="failKind">没能解析这段回答</p>
+      <p class="scan-fail-text" id="failText"></p>
+      <details class="scan-fail-raw"><summary>查看原始内容</summary><p id="failRaw"></p></details>
+      <div class="rf-row">
+        <button class="primary-btn" id="failRetry" type="button">重试解析</button>
+        <button class="ghost-btn" id="failResample" type="button">换个样例</button>
+        <button class="ghost-btn" id="failManual" type="button">手动录入</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 完成 -->
+  <section id="stageDone" class="hidden">
+    <div class="rf-card rf-done">
+      <div class="rf-done-icon">✓</div>
+      <div class="rf-done-title">已入库</div>
+      <div class="rf-done-sub" id="doneSub"></div>
+      <div class="rf-events" id="doneEvents"></div>
+      <div class="rf-row">
+        <button class="rf-primary" id="againBtn" type="button">再回流一道</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="vendor/data.js"></script>
+<script src="vendor/reflow.js"></script>
+<script src="vendor/confirm.js"></script>
+<script src="vendor/datasource.js"></script>
+<script src="vendor/seed.js"></script>
+<script src="vendor/sharedstore.js"></script>
+<script>
+(function () {
+  'use strict';
+  // 在线演示：首次打开注入种子数据（Node 测试环境无此模块，自动跳过）
+  if (window.ZD_SHARED_STORE) window.ZD_SHARED_STORE.ensureSeed();
+  var DATA = window.ZD_DATA || {};
+  var reflow = window.ZD_REFLOW.createReflow({ knowledge: DATA.KNOWLEDGE || [] });
+  var source = new window.ZD_SOURCE.LocalDataSource();
+  var confirm = window.ZD_CONFIRM.createConfirm(source);
+  var $ = function (id) { return document.getElementById(id); };
+
+  var SAMPLES = {
+    solve: '好的，这道题我来分析一下。\n\n```json\n' + JSON.stringify({
+      stem: '已知函数 f(x)=x²-2x+3，求 f(x) 的最小值。', subject: '高中数学',
+      kp: '二次函数的最值', type: '解答', diff: '中', options: null,
+      answer: '最小值为 2', turn: '配方得 f(x)=(x-1)²+2',
+      analysis: '将二次函数配方，(x-1)²≥0，故 f(x)≥2，当 x=1 时取等。',
+      hints: ['先配方', '利用平方非负', '代入顶点'],
+      keyStep: { prompt: '关键一步是什么？', kw: ['配方', '(x-1)²'] },
+      keyPoints: [{ k: '配方', kw: ['(x-1)²'] }, { k: '最小值', kw: ['2'] }],
+      annotations: [
+        { kind: '已知条件', text: 'f(x)=x²-2x+3', note: '已知函数' },
+        { kind: '所求目标', text: '最小值', note: '求什么' },
+        { kind: '关键数值', text: 'AI 编造的不存在的文字', note: '应被丢弃' }
+      ], cue: '这是解答题，线索栏应为空', selfTest: '不应出现'
+    }, null, 2) + '\n```\n\n希望对你有帮助！',
+    objective: '这道题选 A，解析如下。\n```json\n' + JSON.stringify({
+      stem: '下列函数中，最小正周期为 π 的是（ ）', subject: '数学',
+      kp: '三角函数的周期', type: '选择', diff: '易',
+      options: ['A. y=tan x', 'B. y=sin x', 'C. y=cos 2x', 'D. y=|sin x|'],
+      answer: 'A', analysis: 'tan x 的最小正周期为 π。',
+      keyStep: { prompt: 'Recall tan period', kw: ['π', 'tan'] },
+      annotations: [{ kind: '考点词', text: '最小正周期', note: '关键词' }],
+      cue: '先看周期公式', selfTest: '别和 sin 混淆'
+    }, null, 2) + '\n```',
+    fail: '这道题我暂时无法确定答案，图片不太清楚。'
+  };
+
+  var state = { platform: 'deepseek', parsed: null, cause: null, sub: null,
+    enteredAt: 0, previewAt: 0, timerId: null };
+
+  function show(id) {
+    ['stageInput', 'stagePreview', 'stageFail', 'stageDone'].forEach(function (s) {
+      $(s).classList.toggle('hidden', s !== id);
+    });
+  }
+
+  function labelFor(id) {
+    var list = DATA.CAUSES || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].name;
+    return id;
+  }
+
+  function renderCauses() {
+    var wrap = $('causeBtns');
+    wrap.innerHTML = '';
+    var types = (DATA.CAUSES || [{ id: 'concept', name: '概念混淆' }, { id: 'calc', name: '计算失误' },
+      { id: 'read', name: '审题偏差' }, { id: 'stuck', name: '没有思路' }, { id: 'unclear', name: '其他' }]);
+    types.forEach(function (c) {
+      var b = document.createElement('button');
+      b.className = 'rf-cause' + (state.cause === c.id ? ' selected' : '');
+      b.type = 'button';
+      b.textContent = c.name;
+      b.addEventListener('click', function () {
+        state.cause = c.id;
+        state.sub = null;
+        renderCauses();
+        if (c.subs && c.subs.length) {
+          // 二级细化折叠在确认之后由用户再补，主流程保持一次点击
+        }
+      });
+      wrap.appendChild(b);
+    });
+  }
+
+  function renderPreview(parsed) {
+    var q = parsed.question;
+    $('pvStem').textContent = q.stem;
+    $('pvAnswer').textContent = q.answer || '（识别模式，答案留空）';
+    $('pvKp').textContent = q.kp;
+    $('pvSubject').textContent = q.subject + ' · ' + (q.diff || '中');
+    $('pvType').textContent = q.type;
+    $('pvPlatform').textContent = '来源：' + state.platform;
+    $('pvWarn').innerHTML = '';
+    (parsed.warnings || []).forEach(function (w) {
+      var d = document.createElement('div');
+      d.className = 'rf-warn';
+      d.textContent = w === 'NO_RUBRIC' ? 'AI 没给判分关键词，重做时会判为「没写到关键一步」——建议手动补一个。'
+        : w === 'ANNOTATION_DROPPED' ? '部分圈画未在题干原文中找到，已丢弃（防编造）。' : w;
+      $('pvWarn').appendChild(d);
+    });
+    renderCauses();
+    show('stagePreview');
+    // 关键埋点：预览渲染完成时刻，从这里开始计决策耗时
+    state.previewAt = performance.now();
+    state.timerId = setInterval(tick, 100);
+    tick();
+  }
+
+  function tick() {
+    var ms = performance.now() - state.previewAt;
+    var el = $('pvTimer');
+    el.textContent = '决策 ' + (ms / 1000).toFixed(1) + 's';
+    el.className = 'rf-timer ' + (ms <= 3000 ? 'good' : 'bad');
+  }
+
+  function parse() {
+    var raw = $('rawInput').value.trim();
+    if (!raw) { $('rawInput').focus(); return; }
+    state.enteredAt = Date.now();
+    var result = reflow.parseExternalAnswer(raw, { sourcePlatform: state.platform, mode: 'solve' });
+    if (!result.ok) {
+      $('failKind').textContent = '没能解析这段回答';
+      $('failText').textContent = result.message;
+      $('failRaw').textContent = result.raw || raw;
+      show('stageFail');
+      return;
+    }
+    state.parsed = result;
+    state.cause = null;
+    state.sub = null;
+    renderPreview(result);
+  }
+
+  async function doConfirm() {
+    if (!state.cause) { alert('请先选择一个错因'); return; }
+    if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+    var decisionMs = performance.now() - state.previewAt;
+    var now = Date.now();
+    var res = await confirm.confirmReflow(state.parsed, {
+      edits: { cause: state.cause, sub: state.sub },
+      sourcePlatform: state.platform,
+      sourceRole: 'child',
+      startedAt: state.enteredAt,
+      now: now,
+      uid: 'local_demo'
+    });
+    $('doneSub').textContent = '题号 ' + res.qid + ' · 错因 ' + labelFor(state.cause)
+      + ' · 决策耗时 ' + (decisionMs / 1000).toFixed(1) + 's'
+      + (decisionMs <= 3000 ? '（达标）' : '（超出 3 秒目标）');
+    $('doneEvents').innerHTML = '';
+    res.events.forEach(function (e) {
+      var line = document.createElement('div');
+      line.textContent = '· ' + e.e + (e.confirm_latency != null ? ' · 回流耗时 ' + (e.confirm_latency / 1000).toFixed(1) + 's' : '');
+      $('doneEvents').appendChild(line);
+    });
+    show('stageDone');
+  }
+
+  // 事件绑定
+  $('platforms').addEventListener('click', function (e) {
+    var b = e.target.closest('.rf-chip');
+    if (!b) return;
+    state.platform = b.dataset.p;
+    Array.prototype.forEach.call(this.querySelectorAll('.rf-chip'), function (x) {
+      x.classList.toggle('active', x === b);
+    });
+  });
+  document.querySelectorAll('.rf-sample').forEach(function (b) {
+    b.addEventListener('click', function () { $('rawInput').value = SAMPLES[b.dataset.s]; });
+  });
+  $('parseBtn').addEventListener('click', parse);
+  $('confirmBtn').addEventListener('click', doConfirm);
+  $('failRetry').addEventListener('click', function () { show('stageInput'); $('rawInput').focus(); });
+  $('failResample').addEventListener('click', function () { $('rawInput').value = SAMPLES.solve; show('stageInput'); });
+  $('failManual').addEventListener('click', function () { show('stageInput'); $('rawInput').value = ''; $('rawInput').focus(); });
+  $('againBtn').addEventListener('click', function () { $('rawInput').value = ''; show('stageInput'); });
+  $('themeBtn').addEventListener('click', function () {
+    var root = document.documentElement;
+    var dark = root.getAttribute('data-theme') === 'dark';
+    root.setAttribute('data-theme', dark ? 'light' : 'dark');
+    this.textContent = dark ? '深色' : '浅色';
+  });
+})();
+</script>
+</body>
+</html>

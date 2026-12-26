@@ -1,0 +1,34 @@
+<view style="{{themeStyle}}" class="page">
+
+  <view class="card">
+    <view class="card-label">{{kpName}}</view>
+    <view class="chart-title">录入与训练趋势</view>
+    <view class="chart-legend">
+      <view><i class="lg captured"></i>原始错题</view>
+      <view><i class="lg ok"></i>训练答对</view>
+      <view><i class="lg ng"></i>训练答错</view>
+    </view>
+    <scroll-view scroll-x class="chart-scroll">
+      <view class="bar-wrap" style="width:{{barWidth}}px;height:194px">
+        <canvas type="2d" id="barChart" class="bar-canvas" style="width:{{barWidth}}px;height:194px"></canvas>
+        <view class="bar-hit" wx:for="{{bars}}" wx:key="date" style="left:{{item.left}}px"
+          bindtap="onBar" data-date="{{item.date}}" data-total="{{item.total}}" data-label="{{item.label}}"></view>
+      </view>
+    </scroll-view>
+    <view wx:if="{{!bars.length}}" class="chart-empty">暂无记录</view>
+    <view class="chart-hint">横轴为录入日期。点按某天查看当天录入与生成的全部题（含训练题）。</view>
+  </view>
+
+  <view class="card">
+    <view class="chart-title">错因构成</view>
+    <canvas type="2d" id="causePie" class="pie-canvas" bindtap="onPieTap"></canvas>
+    <view wx:if="{{!pieTotal}}" class="chart-empty">暂无记录</view>
+    <view class="pie-legend">
+      <view class="pie-item" wx:for="{{pieParts}}" wx:key="id"
+        bindtap="onCause" data-id="{{item.id}}" data-name="{{item.name}}">
+        <i style="background:{{item.color}}"></i>{{item.name}} {{item.percent}}%
+      </view>
+    </view>
+    <view class="chart-hint">点按环饼或图例，查看这个知识点下这类错题，按时间由近到远。</view>
+  </view>
+</view>

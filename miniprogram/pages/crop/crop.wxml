@@ -1,0 +1,36 @@
+<view style="{{themeStyle}}" class="page">
+  <view class="card">
+    <view class="card-label">切出要识别的这道题</view>
+    <!-- 原图 + 上下裁切线 -->
+    <view id="cropStage" class="crop-stage" style="height:{{imgH}}rpx">
+      <image src="{{src}}" class="crop-source" mode="widthFix" bindtap="zoomImage" />
+      <view class="crop-band" style="top:{{y0}}%;height:{{y1 - y0}}%"></view>
+      <view class="crop-line" style="top:{{y0}}%" data-line="top" bindtouchmove="onLineMove">
+        <view class="crop-grip"></view>
+      </view>
+      <view class="crop-line" style="top:{{y1}}%" data-line="bottom" bindtouchmove="onLineMove">
+        <view class="crop-grip"></view>
+      </view>
+      <view class="rot-float left" bindtap="rotateLeft">↺</view>
+      <view class="rot-float right" bindtap="rotateRight">↻</view>
+    </view>
+    <view class="crop-tools">
+      <text class="link" bindtap="resetRange">恢复整页</text>
+      <text class="crop-hint">上下拖动两条线，只框住这一道题；点图看大图，两侧图标转正</text>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-label">这一道题（将送 AI 识别）</view>
+    <image wx:if="{{preview}}" src="{{preview}}" class="crop-preview" mode="widthFix" bindtap="zoomPreview" />
+    <view class="muted">点图可放大缩小核对</view>
+  </view>
+
+  <button class="btn btn-primary btn-block" loading="{{busy}}" bindtap="recognize">识别这一道</button>
+  <view class="btn-row mt">
+    <button class="btn btn-ghost" bindtap="retake">重新拍一张</button>
+    <button class="btn btn-ghost" bindtap="album">相册换一张</button>
+  </view>
+
+  <canvas type="2d" id="cropCanvas" class="hidden-canvas"></canvas>
+</view>

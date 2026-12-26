@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="app-version" content="20261208a">
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<script>
+/* 旧收藏链接没有版本参数，浏览器可能直接吃缓存里的旧 HTML。
+   在线环境下自动补齐当前版本号后重载一次，绕开旧缓存；file:// 本地预览不跳转。 */
+(function () {
+  if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+  var v = '20261208a';
+  var u = new URL(location.href);
+  if (u.searchParams.get('v') === v) return;
+  u.searchParams.set('v', v);
+  location.replace(u.toString());
+})();
+</script>
+<title>知点</title>
+<link rel="stylesheet" href="styles.css?v=20261202c">
+</head>
+<body>
+
+<header id="topbar">
+  <button id="btnBack" class="icon-btn hidden" type="button" aria-label="返回"><svg class="top-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1 id="viewTitle">知点</h1>
+  <button id="btnSettings" class="icon-btn" type="button" aria-label="系统配置"><svg class="top-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg></button>
+</header>
+
+<main id="main">
+
+  <!-- 首页 -->
+  <section class="view" id="view-home">
+    <div class="home-hero">
+      <p class="app-name">知点</p>
+      <p class="app-slogan">知识的断点，进步的支点。</p>
+      <label class="capture-btn" for="fileInput">
+        <svg class="capture-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 8h3l1.5-2h9L18 8h3v11H3z"/>
+          <circle cx="12" cy="13.5" r="3.2"/>
+        </svg>
+        <span class="capture-title">拍一道错题</span>
+        <span class="capture-sub">一次拍一页 · 按题号选题</span>
+        <span class="cover-file-line"><span>NO. 001</span><span>录入 / CAPTURE</span></span>
+        <input type="file" id="fileInput" accept="image/*" capture="environment" hidden>
+      </label>
+      <!-- 从相册/截图导入：网络或社交媒体截取的错题无法再拍，走无 capture 的文件选择 -->
+      <label class="capture-album" for="albumInput" id="btnAlbumPick">
+        <svg class="capture-album-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2"/>
+          <circle cx="8.5" cy="9" r="1.5"/>
+          <path d="M4 17l5-5 4 4 3-3 4 4"/>
+        </svg>
+        <span>从相册选择截图</span>
+      </label>
+      <input type="file" id="albumInput" accept="image/*" hidden>
+      <!-- 练习与工具入口：相册导入下方隔一行，跳转各自独立子界面 -->
+      <div class="home-tools">
+        <button class="home-tool-btn" id="btnHomeTopic" type="button">
+          <span class="ht-ic">◈</span><span class="ht-txt"><b>专题测试</b><small>按学年·学科·知识点组题自测</small></span><span class="ht-arrow">›</span>
+        </button>
+        <button class="home-tool-btn" id="btnHomePaper" type="button">
+          <span class="ht-ic">▤</span><span class="ht-txt"><b>组卷打印</b><small>按题型组卷 → A4 试卷 → 下载打印</small></span><span class="ht-arrow">›</span>
+        </button>
+      </div>
+      <p id="simBadge" class="sim-badge hidden">当前为模拟模式（演示数据），AI 云端未接入</p>
+    </div>
+    <!-- 扫描中途失败 / 页面被关后，从草稿恢复现场（题号目录 + 缩略图），避免整次录入作废 -->
+    <div id="draftCard" class="card draft-card hidden">
+      <p class="card-label">上次没录完</p>
+      <p id="draftInfo" class="q-meta"></p>
+      <button class="primary-btn" id="btnDraftResume" type="button">继续上次识别</button>
+      <button class="ghost-btn" id="btnDraftDiscard" type="button">放弃这份草稿</button>
+    </div>
+    <p id="homeStats" class="home-stats">暂无记录</p>
+  </section>
+
+  <!-- 识别确认 -->
+  <section class="view hidden" id="view-capture">
+    <div class="card">
+      <p class="card-label">识别结果（全部可改）</p>
+      <div class="field">
+        <label for="capSubject">学科</label>
+        <select id="capSubject"></select>
+      </div>
+      <div class="field">
+        <label id="capKpLabel">知识点 · 分层选择（末层可自建）</label>
+        <!-- 值载体：树选中后同步到这里，确认/回填/验收仍按 capKp.value 走；视觉隐藏 -->
+        <select id="capKp" class="kp-value-select" aria-labelledby="capKpLabel" tabindex="-1"></select>
+        <!-- 分层树：unit → 内置知识点 → 递归自建子节点；点击选中，末层【＋】新建真知识点 -->
+        <div id="capKpTree" class="kp-tree" role="tree" aria-label="知识点分层选择"></div>
+      </div>
+      <div class="field">
+        <label for="capType">题型</label>
+        <select id="capType">
+          <!-- value 是内部值，题库 / 判分 / 测验 / 历史数据都靠它；显示名按第一阶段优化 -->
+          <option value="选择">单项选择</option>
+          <option value="多选">多项选择</option>
+          <option value="填空">填空</option>
+          <option value="解答">解答</option>
+          <option value="证明">证明</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="capCause">错因</label>
+        <select id="capCause"></select>
+      </div>
+      <div class="field">
+        <label for="capStem">题干</label>
+        <textarea id="capStem" class="auto-grow" rows="4"></textarea>
+      </div>
+      <div class="field" id="capOptionsWrap">
+        <label for="capOptions">选项（每行一条，可改；没有选项留空）</label>
+        <textarea id="capOptions" class="auto-grow" rows="3" placeholder="A. …&#10;B. …&#10;C. …"></textarea>
+      </div>
+      <div class="field hidden" id="capFigureWrap">
+        <p class="card-label" id="capFigureLabel">本页试卷原图（含本题）</p>
+        <div id="capCropStage" class="crop-stage">
+          <img id="capFigureImg" class="crop-source" alt="本页试卷原图">
+          <div id="capCropBand" class="crop-band" aria-hidden="true"></div>
+          <div id="capCropTop" class="crop-line" role="slider" tabindex="0" aria-label="裁切上边界" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="crop-grip"></span></div>
+          <div id="capCropBottom" class="crop-line" role="slider" tabindex="0" aria-label="裁切下边界" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span class="crop-grip"></span></div>
+        </div>
+        <div id="capCropTools" class="crop-tools hidden">
+          <button id="btnCropReset" class="link-btn" type="button">重置为建议位置</button>
+          <span id="capCropHint" class="crop-hint">上下拖动两条线，框住本题范围</span>
+        </div>
+        <div id="capCropPreviewWrap" class="crop-preview-wrap hidden">
+          <p class="card-label">当前题面（将存进错题本）</p>
+          <img id="capCropPreview" class="crop-preview" alt="当前裁出的本题图形">
+        </div>
+      </div>
+      <p id="capSimNote" class="sim-note hidden">模拟模式：识别内容来自内置样例轮换，仅用于跑通流程。</p>
+    </div>
+    <button class="primary-btn" id="btnConfirmCapture" type="button">确认</button>
+    <button class="ghost-btn" id="btnCancelCapture" type="button">取消</button>
+  </section>
+
+  <!-- 拍照后切图页：用户先框出一道题，只把这一道送 AI 识别，省整页 token 与分题环节 -->
+  <section class="view hidden" id="view-crop">
+    <div class="card">
+      <p class="card-label">切出要识别的这道题</p>
+      <div id="gateStage" class="crop-stage gate-stage">
+        <img id="gateImg" class="crop-source" alt="所拍试卷原图">
+        <div id="gateBand" class="crop-band" aria-hidden="true"></div>
+        <div id="gateTop" class="crop-line" role="slider" tabindex="0" aria-label="裁切上边界" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="crop-grip"></span></div>
+        <div id="gateBottom" class="crop-line" role="slider" tabindex="0" aria-label="裁切下边界" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span class="crop-grip"></span></div>
+      </div>
+      <div class="crop-tools">
+        <button id="btnGateReset" class="link-btn" type="button">恢复整页</button>
+        <span class="crop-hint">上下拖动两条线，只框住这一道题</span>
+      </div>
+      <div class="crop-preview-wrap">
+        <p class="card-label">这一道题（将送 AI 识别）</p>
+        <img id="gatePreview" class="crop-preview" alt="当前切出的题目">
+      </div>
+      <p class="crop-gate-tip">只识别框出的这一道：更省 token、不用再选题，题面也更聚焦。若照片方向不正（字是横躺的），点画面左右两侧的旋转图标转正后再切线。</p>
+    </div>
+    <button class="primary-btn" id="btnGateRecognize" type="button">识别这一道</button>
+    <button class="ghost-btn" id="btnGateRetake" type="button">重新拍一张</button>
+    <button class="ghost-btn" id="btnGateAlbum" type="button">从相册换一张</button>
+  </section>
+
+  <!-- 过渡页：扫描 → 先给答案，再决定要不要录入 -->
+  <section class="view hidden" id="view-scan">
+    <div class="card scan-card">
+      <p class="card-label">题目</p>
+      <div id="scanStage" class="scan-stage">
+        <div class="scan-thumb">
+          <img id="scanImg" alt="所拍试卷">
+          <div class="scan-line"></div>
+        </div>
+        <p class="scan-hint" id="scanHint" role="status" aria-live="polite">正在找准题号…</p>
+        <p class="scan-qa-note hidden" id="scanQaNote" role="status"></p>
+        <button class="link-btn scan-abort" id="btnScanAbort" type="button">取消识别</button>
+      </div>
+      <!-- 拍后本地质检：明显拍坏时先给重拍机会，用户可坚持识别 -->
+      <div id="scanQa" class="scan-qa hidden">
+        <p class="qa-head" id="scanQaHead">这张照片可能看不清</p>
+        <ul class="qa-list" id="scanQaList"></ul>
+        <p class="qa-tip">重拍要点：整页入画不切边、正对纸面不倾斜、避开阴影和反光、点按文字处对焦。</p>
+        <button class="primary-btn" id="btnQaRetake" type="button">重新拍一张</button>
+        <button class="ghost-btn" id="btnQaGoOn" type="button">仍要识别</button>
+      </div>
+      <div id="scanResult" class="scan-result hidden">
+        <p class="card-label label-with-action">
+          <span>正确答案</span>
+          <button type="button" id="btnRefreshAnswer" class="link-btn label-action">刷新答案</button>
+        </p>
+        <p id="scanStem" class="q-stem"></p>
+        <p id="scanOptions" class="q-options hidden"></p>
+        <p id="scanAnswer" class="q-answer"></p>
+        <p id="scanAnswerHint" class="muted hidden"></p>
+        <p id="scanTurn" class="q-turn"></p>
+        <p id="scanMyAnswer" class="q-note hidden"></p>
+        <p id="scanSimNote" class="sim-note hidden">模拟模式：答案来自内置样例轮换，仅用于演示。</p>
+      </div>
+      <!-- 求解失败时留在扫描页：给明确的失败原因与下一步，绝不再默默跳回首页 -->
+      <div id="scanFail" class="scan-fail hidden">
+        <p class="card-label" id="scanFailKind">没能取到这道题的答案</p>
+        <p id="scanFailText" class="scan-fail-text"></p>
+        <details class="scan-fail-raw">
+          <summary>查看原始错误信息</summary>
+          <p id="scanFailRaw"></p>
+        </details>
+        <button class="primary-btn hidden" id="btnFailLogin" type="button">去登录 WorkBuddy</button>
+        <button class="primary-btn" id="btnFailRetry" type="button">重试本题</button>
+        <button class="ghost-btn" id="btnFailRecrop" type="button">重新切题图</button>
+        <button class="ghost-btn" id="btnFailRetake" type="button">重拍这张</button>
+        <button class="ghost-btn" id="btnFailAlbum" type="button">从相册换一张</button>
+        <button class="ghost-btn" id="btnFailSkip" type="button">跳过，下一题</button>
+      </div>
+    </div>
+    <div id="scanDup" class="card hidden">
+      <p id="scanDupText" class="q-meta"></p>
+      <button class="primary-btn" id="btnScanView" type="button">查看该题</button>
+      <button class="ghost-btn" id="btnScanHome" type="button">返回首页</button>
+    </div>
+    <button class="primary-btn hidden" id="btnScanRecord" type="button">录入错题本</button>
+    <button class="ghost-btn hidden" id="btnScanCancel" type="button">只看答案，先不录</button>
+    <button class="ghost-btn hidden" id="btnScanNextCrop" type="button">用这张照片再切一道</button>
+  </section>
+
+  <!-- 选题页：多题识别后，先不展示答案，只请用户勾选要查的题（可多选） -->
+  <section class="view hidden" id="view-pick">
+    <div class="card">
+      <div class="pick-head">
+        <p class="card-label" id="pickTitle">这张照片里识别出多道题，选你想查的（可多选）</p>
+        <button class="link-btn pick-all" id="btnPickAll" type="button">全选</button>
+      </div>
+      <ul id="pickList" class="pick-list"></ul>
+    </div>
+    <button class="primary-btn" id="btnPickConfirm" type="button">确认选择（已选 0）</button>
+    <button class="ghost-btn" id="btnPickCancel" type="button">返回首页</button>
+  </section>
+
+  <!-- 结果页（中枢） -->
+  <section class="view hidden" id="view-result">
+    <div class="card">
+      <div id="resFigure" class="qd-figure paper-lead hidden">
+        <p class="card-label">题面原卷（点图看大图）</p>
+        <img id="resFigureImg" class="qd-figure-img" alt="所拍试卷中的本题图形">
+        <button id="btnResFullPage" class="link-btn hidden" type="button">看整页原卷</button>
+      </div>
+      <p class="card-label text-version-label">文字版（可核对）</p>
+      <div id="resStem" class="q-stem"></div>
+      <div id="resOptions" class="q-options hidden"></div>
+    </div>
+    <div class="card answer-card">
+      <p class="card-label">答案</p>
+      <p id="resAnswer" class="q-answer"></p>
+      <p id="resTurn" class="q-turn"></p>
+      <div class="collapsible">
+        <button class="link-btn" id="btnToggleAnalysis" type="button">展开完整解析</button>
+        <div id="resAnalysis" class="q-analysis hidden"></div>
+      </div>
+    </div>
+    <div class="card">
+      <p class="card-label" id="causePrompt">这道题为什么错？（3 秒选一个）</p>
+      <div id="causeBtns" class="cause-btns"></div>
+      <p id="resCauseConfirmed" class="cause-confirmed hidden"></p>
+      <div id="causeSubs" class="cause-subs hidden"></div>
+      <!-- 选「其他（自定义）」后展开：顶部输入栏 + 历史标签实时检索列表 -->
+      <div id="customCauseBox" class="custom-box hidden">
+        <p class="card-label">自定义标签（记在「其他」下，不新增分类）</p>
+        <input type="text" id="customCauseInput" placeholder="输入错因，例如「单位换算总错」" autocomplete="off" maxlength="20">
+        <ul id="customCauseList" class="custom-list"></ul>
+        <div class="custom-actions">
+          <button class="ghost-btn" id="btnCustomCancel" type="button">收起</button>
+          <button class="primary-btn" id="btnCustomConfirm" type="button">确认这个标签</button>
+        </div>
+      </div>
+    </div>
+    <div id="resHistory" class="card hidden">
+      <p class="card-label">这个知识点以前错过</p>
+      <ul id="resHistoryList" class="timeline"></ul>
+    </div>
+    <div id="resActions" class="hidden">
+      <button class="primary-btn" id="btnPractice" type="button">练习相似题</button>
+      <button class="ghost-btn" id="btnDone" type="button">结束</button>
+    </div>
+  </section>
+
+  <!-- 讲题 -->
+  <section class="view hidden" id="view-lecture">
+    <div class="card">
+      <p class="card-label">题干</p>
+      <p id="lecStem" class="q-stem"></p>
+    </div>
+    <div id="lecSteps"></div>
+    <button class="primary-btn" id="btnNextHint" type="button">下一步提示</button>
+    <button class="ghost-btn" id="btnLecAnswer" type="button">直接看答案</button>
+  </section>
+
+  <!-- 练习 -->
+  <section class="view hidden" id="view-practice">
+    <div class="card">
+      <p class="card-label" id="praLabel">练习题</p>
+      <p id="praStem" class="q-stem"></p>
+      <div id="praOptions" class="pra-options hidden"></div>
+      <div class="field" id="praKeyWrap">
+        <label for="praKey" id="praKeyPrompt">写出关键一步</label>
+        <textarea id="praKey" rows="3" placeholder="一句话写出关键步骤"></textarea>
+      </div>
+      <p id="praSimNote" class="sim-note hidden">模拟模式：练习题来自内置题库变式。</p>
+    </div>
+    <button class="primary-btn" id="btnSubmitPractice" type="button">提交</button>
+    <div id="praVerdict" class="verdict hidden"></div>
+    <button class="ghost-btn hidden" id="btnPraDone" type="button">完成</button>
+  </section>
+
+  <!-- 错题本：五科一排 + 单一筛选入口；五维筛选收进顶层浮层 -->
+  <section class="view hidden" id="view-wrongbook">
+    <div class="subject-tabs five-row" id="wbSubjectTabs" role="group" aria-label="错题本学科筛选"></div>
+    <p id="wbSubjectNote" class="wb-note hidden">这一科 Phase 1 还没有内置题目，暂无记录。</p>
+    <div class="wb-toolbar">
+      <button class="filter-trigger" id="btnWbFilter" type="button">
+        <svg class="filter-ico" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 2h14M3.5 6.5h9M6 11h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>筛选
+        <span class="filter-count hidden" id="wbFilterCount">0</span>
+      </button>
+      <span class="wb-count" id="wbResultCount"></span>
+    </div>
+    <div class="active-bar hidden" id="wbActiveBar">
+      <span id="wbActiveText"></span>
+      <button type="button" id="btnWbClear">清除</button>
+    </div>
+    <ul id="wbList" class="q-list"></ul>
+    <p id="wbEmpty" class="empty hidden">暂无记录</p>
+  </section>
+
+  <!-- 错题详情：上半部纸卷原貌，下半部康奈尔三区（线索 / 订正 / 总结） -->
+  <section class="view hidden" id="view-qdetail">
+    <div class="card qd-paper">
+      <div id="qdFigure" class="qd-figure paper-lead hidden">
+        <p class="card-label">题面原卷（点图看大图）</p>
+        <img id="qdFigureImg" class="qd-figure-img" alt="所拍试卷中的本题图形">
+        <button id="btnQdFullPage" class="link-btn hidden" type="button">看整页原卷</button>
+      </div>
+      <div class="qd-head">
+        <div class="qd-head-main">
+          <div class="qd-text-head">
+            <p class="card-label">题目 · 文字版（可核对）</p>
+            <span id="qdStats" class="qd-stats qd-head-stats">0/0</span>
+            <button id="btnQdStar" class="star-btn" type="button" aria-label="列入优先组题序列" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.3.9-4.5 4.4 1.1 6.1-5.6-3-5.6 3 1.1-6.1L3 9.5l6.3-.9z"/></svg>
+            </button>
+          </div>
+          <div id="qdStem" class="q-stem"></div>
+          <div id="qdOptions" class="q-options"></div>
+        </div>
+      </div>
+      <!-- 统计已上移到标题行，紧贴星标左侧；题干独占其下一行 -->
+      <!-- 圈画图例：有 AI 标注时才显示，五类样式与题干里的 mark 一一对应 -->
+      <div id="qdLegend" class="qd-legend hidden" aria-label="题干圈画图例">
+        <div class="qd-legend-head">
+          <span class="qd-legend-title">圈画图例</span>
+          <span class="qd-legend-sub">AI 自动标注 · 读题提示</span>
+        </div>
+        <div class="qd-legend-list">
+          <div class="qd-legend-row">
+            <span class="qd-swatch qd-sw-known" aria-hidden="true"></span>
+            <span class="qd-lg-label">已知条件</span>
+            <span class="qd-lg-desc">题目给出的前提、物质或范围</span>
+          </div>
+          <div class="qd-legend-row">
+            <span class="qd-swatch qd-sw-target" aria-hidden="true"></span>
+            <span class="qd-lg-label">所求目标</span>
+            <span class="qd-lg-desc">最后要你求什么、证明什么</span>
+          </div>
+          <div class="qd-legend-row">
+            <span class="qd-swatch qd-sw-value" aria-hidden="true">4.6</span>
+            <span class="qd-lg-label">关键数值</span>
+            <span class="qd-lg-desc">代入计算时不能抄错的数据</span>
+          </div>
+          <div class="qd-legend-row">
+            <span class="qd-swatch qd-sw-hidden" aria-hidden="true"></span>
+            <span class="qd-lg-label">隐含条件</span>
+            <span class="qd-lg-desc">没明说、但解题必须用到的限制</span>
+          </div>
+          <div class="qd-legend-row">
+            <span class="qd-swatch qd-sw-key" aria-hidden="true"></span>
+            <span class="qd-lg-label">考点词</span>
+            <span class="qd-lg-desc">决定用哪个公式或方法的关键词</span>
+          </div>
+        </div>
+      </div>
+      <!-- AI 题干圈画：只在首次打开本题详情时按需生成；标注叠加在题干文字上。
+           按最新口径不显示「重新标注 / 重新识别题干」入口。 -->
+      <div id="qdAnnoState" class="anno-state hidden" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="card qd-cornell">
+      <div class="qd-cue">
+        <p class="card-label">线索栏</p>
+        <div class="qd-field"><span class="qd-field-title">知识点</span><b id="qdKp" class="qd-field-value editable" role="button" tabindex="0" title="点击修改知识点"></b></div>
+        <div class="qd-field"><span class="qd-field-title">错因</span><b id="qdCause" class="qd-field-value editable" role="button" tabindex="0" title="点击修改错因"></b></div>
+        <div class="qd-field"><span class="qd-field-title">本题提醒</span><b id="qdTip" class="qd-field-value readonly"></b></div>
+        <div class="qd-field"><span class="qd-field-title">自测问题</span><b id="qdSelfTest" class="qd-field-value readonly"></b></div>
+      </div>
+      <div class="qd-notes">
+        <div class="qd-notes-head">
+          <p class="card-label">订正栏</p>
+          <button id="btnQdCover" class="link-btn" type="button">遮住订正栏</button>
+        </div>
+        <div id="qdNotesBody">
+          <p id="qdAnswer" class="q-answer"></p>
+          <p id="qdTurn" class="q-turn"></p>
+          <button id="btnQdAnalysis" class="link-btn" type="button">展开完整解析</button>
+          <div id="qdAnalysis" class="q-analysis hidden"></div>
+        </div>
+        <div id="qdCovered" class="qd-covered hidden">订正内容已遮住 · 先看线索栏自测</div>
+      </div>
+    </div>
+
+    <div class="card qd-summary">
+      <p class="card-label">总结栏</p>
+      <p id="qdStatsLine" class="qd-stats-line"></p>
+      <ul id="qdTimeline" class="timeline"></ul>
+    </div>
+
+    <div class="qd-actions">
+      <button class="primary-btn" id="btnQdPractice" type="button">练习相似题型</button>
+      <button class="ghost-btn" id="btnQdAsk" type="button">向学习搭子提问</button>
+    </div>
+    <!-- 发起解题任务：提问给通讯录好友，或发布到任务大厅 -->
+    <div class="card qd-task-card hidden" id="qdTaskBox">
+      <p class="card-label">发起解题任务</p>
+      <p class="q-meta" id="qdTaskStem"></p>
+      <div class="field">
+        <label for="qdTaskTarget">发给谁</label>
+        <select id="qdTaskTarget"></select>
+      </div>
+      <div class="field">
+        <label for="qdTaskNote">补充一句（可选）</label>
+        <input type="text" id="qdTaskNote" placeholder="比如：这一步为什么要移项？">
+      </div>
+      <div class="field">
+        <button class="primary-btn" id="btnQdTaskSend" type="button">发送提问</button>
+        <button class="ghost-btn" id="btnQdTaskHall" type="button">发到任务大厅</button>
+      </div>
+      <p class="q-meta" id="qdTaskResult"></p>
+    </div>
+    <!-- 误录 / 识别不到位时的唯一出口：移除后该题的记录、统计与题图一起删除 -->
+    <div class="qd-remove-row">
+      <button id="btnQdRemove" class="qd-remove-btn" type="button">从错题本中移除该题</button>
+    </div>
+  </section>
+
+  <!-- 搭子（原测验 tab）：微信式独立界面，底栏四项 -->
+  <section class="view hidden" id="view-quiz">
+    <!-- 联系人（默认） -->
+    <div id="partnerContacts" class="partner-page">
+      <p class="card-label">联系人 <span class="badge" id="contactCount"></span></p>
+      <p class="chart-hint">名称优先显示你设置的备注，其次显示对方昵称。点联系人进入对话。</p>
+      <div id="contactList" class="contact-list"></div>
+    </div>
+    <!-- 群组 / 圈子：先空置 -->
+    <div id="partnerGroups" class="partner-page hidden">
+      <p class="card-label">群组</p>
+      <p class="empty-hint">功能筹备中</p>
+    </div>
+    <div id="partnerCircles" class="partner-page hidden">
+      <p class="card-label">圈子</p>
+      <p class="empty-hint">功能筹备中</p>
+    </div>
+    <!-- 英雄榜：放排名 -->
+    <div id="partnerRank" class="partner-page hidden">
+      <div class="card">
+        <p class="card-label">英雄榜 <span class="badge">演示</span></p>
+        <div class="field"><label>赛道</label><select id="rankDim"></select></div>
+        <div class="field"><label>身份</label><select id="rankCtx"><option value="public">公开榜（匿名）</option><option value="familiar">熟人榜（备注）</option></select></div>
+        <div id="rankBoard"></div>
+        <button class="ghost-btn" id="btnRankLike" type="button" style="margin-top:8px">给榜首点赞（只加声望）</button>
+      </div>
+    </div>
+    <!-- 微信式底栏 -->
+    <nav id="partnerTabbar" class="partner-tabbar" role="navigation" aria-label="搭子功能">
+      <button class="ptab active" data-ptab="contacts" type="button"><span class="pt-ic">☺</span><span>联系人</span></button>
+      <button class="ptab" data-ptab="groups" type="button"><span class="pt-ic">◈</span><span>群组</span></button>
+      <button class="ptab" data-ptab="circles" type="button"><span class="pt-ic">◎</span><span>圈子</span></button>
+      <button class="ptab" data-ptab="rank" type="button"><span class="pt-ic">♛</span><span>英雄榜</span></button>
+    </nav>
+  </section>
+
+  <!-- 搭子对话页 -->
+  <section class="view hidden" id="view-chat">
+    <div class="chat-head">
+      <button class="link-btn" id="btnChatBack" type="button">‹ 返回</button>
+      <b id="chatPeerName">对话</b>
+      <span id="chatPeerCode" class="q-meta"></span>
+    </div>
+    <div id="chatMsgs" class="chat-msgs"></div>
+    <div class="chat-compose">
+      <div class="chat-tools">
+        <button class="chat-tool-btn" id="btnChatVoice" type="button" title="语音">🎤 语音</button>
+        <button class="chat-tool-btn" id="btnChatImage" type="button" title="图片">▧ 图片</button>
+        <button class="chat-tool-btn" id="btnChatWrongcard" type="button" title="错题卡">▤ 错题卡</button>
+        <input type="file" id="chatImageInput" accept="image/*" hidden>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="发消息…" autocomplete="off">
+        <button class="primary-btn" id="btnChatSend" type="button">发送</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 专题自测：多维组题配置 -->
+  <section class="view hidden" id="view-topic">
+    <div class="card">
+      <p class="card-label">专题自测 · 选择范围</p>
+      <p class="q-meta">按学年段、学科、知识点、题量与题型组题，依次作答后逐题判定并生成本次测评。</p>
+      <div class="field"><label for="tpGrade">学年段</label><select id="tpGrade"></select></div>
+      <div class="field"><label for="tpSubject">学科</label><select id="tpSubject"></select></div>
+      <div class="field"><label for="tpKp">知识点</label><select id="tpKp"></select></div>
+      <div class="field"><label for="tpCount">题目数量</label><select id="tpCount">
+        <option value="1">1 题</option><option value="3" selected>3 题</option><option value="5">5 题</option>
+        <option value="10">10 题</option><option value="20">20 题</option>
+      </select></div>
+      <div class="field"><label>题型</label>
+        <div id="tpTypes" class="chip-row">
+          <label class="chip"><input type="checkbox" value="选择" checked> 单项选择</label>
+          <label class="chip"><input type="checkbox" value="多选"> 多项选择</label>
+        </div>
+      </div>
+      <button class="primary-btn" id="btnTopicStart" type="button">选择完成 · 开始答题</button>
+    </div>
+  </section>
+
+  <!-- 专题自测：依次答题 -->
+  <section class="view hidden" id="view-topicrun">
+    <div class="card">
+      <p class="q-meta" id="trProgress"></p>
+      <p id="trStem" class="q-stem"></p>
+      <div id="trOptions" class="pra-options"></div>
+      <div id="trJudge" class="verdict hidden"></div>
+    </div>
+    <button class="primary-btn hidden" id="btnTrSubmit" type="button">提交答案</button>
+    <button class="primary-btn hidden" id="btnTrNext" type="button">下一题</button>
+  </section>
+
+  <!-- 专题自测：测评结果 + 逐题回顾（错题本形态） -->
+  <section class="view hidden" id="view-topicresult">
+    <div class="card">
+      <p class="card-label">本次测评</p>
+      <div id="trSummary"></div>
+    </div>
+    <p class="card-label">逐题回顾</p>
+    <p class="chart-hint">点任意题进入详情。答错的题已自动录入错题本，按错题本原结构展现；答对的题展示你的作答与 AI 解析。</p>
+    <div id="trReviewList"></div>
+  </section>
+
+  <!-- 组卷打印：独立子界面 -->
+  <section class="view hidden" id="view-paper">
+    <div class="card">
+      <p class="card-label">组卷打印</p>
+      <!-- 置顶逐层展开：学年 → 学科 → 知识点 -->
+      <div class="cascade-group">
+        <button class="cascade-head" type="button" data-cascade="grade"><b>学年</b><span id="psGradeVal">高一上学期</span><span class="cascade-caret">▾</span></button>
+        <div class="cascade-body" id="psGradeOpts"></div>
+      </div>
+      <div class="cascade-group">
+        <button class="cascade-head" type="button" data-cascade="subject"><b>学科</b><span id="psSubjectVal">数学</span><span class="cascade-caret">▾</span></button>
+        <div class="cascade-body" id="psSubjectOpts"></div>
+      </div>
+      <div class="cascade-group">
+        <button class="cascade-head" type="button" data-cascade="kp"><b>知识点</b><span id="psKpVal">全部知识点</span><span class="cascade-caret">▾</span></button>
+        <div class="cascade-body" id="psKpOpts"></div>
+      </div>
+    </div>
+    <div class="card">
+      <p class="card-label">题型与题量</p>
+      <div id="paperTypeRows" class="paper-type-rows"></div>
+      <button class="primary-btn" id="btnPaperBuild2" type="button">开始组卷</button>
+      <p class="q-meta" id="paperStat2"></p>
+    </div>
+    <div id="paperResult"></div>
+  </section>
+
+  <!-- 学情：① 总览（学科卡片） → ② 学科知识点列表 → ③ 知识点分析（独立 view） -->
+  <section class="view hidden" id="view-insight">
+    <div id="insightHome">
+      <div class="card heat-card">
+        <p class="card-label" id="heatmapLabel">最近 26 周 · 学习活跃</p>
+        <div id="heatmapWrap" class="heatmap-wrap"></div>
+        <div class="heatmap-foot">
+          <div id="heatmapStats" class="heatmap-stats"></div>
+          <div class="heatmap-legend"><span>少</span><i class="heat-lv0"></i><i class="heat-lv1"></i><i class="heat-lv2"></i><i class="heat-lv3"></i><i class="heat-lv4"></i><span>多</span></div>
+        </div>
+        <p class="chart-hint">每格是一天；颜色深浅表示当天录入、练习、自测的事件条数。空白代表那天没有记录。</p>
+      </div>
+      <p class="card-label">按学科查看学习情况</p>
+      <p class="chart-hint">点任意学科卡片进入该学科的知识点列表。</p>
+      <div id="subjectCards"></div>
+    </div>
+    <div id="insightSubjectLayer" class="hidden">
+      <div class="back" id="btnInsightBack" role="button" tabindex="0" aria-label="返回学情总览">‹ 返回学情总览</div>
+      <p class="card-label" id="insightSubjectTitle"></p>
+      <div id="insightKps"></div>
+    </div>
+  </section>
+
+  <!-- 知识点分析：从学情点知识点打开的新页，两图均可点回错题本 -->
+  <section class="view hidden" id="view-kpanalysis">
+    <div class="card">
+      <p class="card-label" id="kpaName"></p>
+      <p class="chart-title">录入与训练趋势</p>
+      <div class="chart-legend">
+        <span><i class="lg-captured"></i>原始错题</span>
+        <span><i class="lg-ok"></i>训练答对</span>
+        <span><i class="lg-ng"></i>训练答错</span>
+      </div>
+      <div class="chart-scroll" id="kpaBars"></div>
+      <p class="chart-hint">横轴为录入日期。点按或用 Tab 聚焦后按回车，查看当天录入与生成的全部题。</p>
+    </div>
+    <div class="card">
+      <p class="chart-title">错因构成</p>
+      <div id="kpaPie"></div>
+      <p class="chart-hint">点按或用 Tab 聚焦后按回车，查看这个知识点下这类错题，按时间由近到远。</p>
+    </div>
+  </section>
+
+  <!-- 系统配置 -->
+  <section class="view hidden" id="view-settings">
+    <div class="card">
+      <p class="card-label">用户信息</p>
+      <div class="field">
+        <label for="setName">称呼</label>
+        <input type="text" id="setName" maxlength="12">
+      </div>
+    </div>
+    <!-- AI 模式：上移到用户信息下方、界面风格上方 -->
+    <div class="card" id="aiModeCard">
+      <p class="card-label">AI 模式</p>
+      <div class="field">
+        <label for="setAiMode">识别与讲题引擎</label>
+        <select id="setAiMode">
+          <option value="cloud">云端 AI（真实识别与讲题）</option>
+          <option value="sim">模拟模式（内置样例，离线可用）</option>
+        </select>
+      </div>
+      <p id="setAiStatus" class="q-meta"></p>
+      <div class="field">
+        <button class="ghost-btn" id="btnCloudLogin" type="button">登录 WorkBuddy（启用云端识别与圈画）</button>
+        <p id="cloudAuthStatus" class="q-meta">未登录时云端 AI 会报「需要登录」；登录一次即可长期在本机使用。</p>
+      </div>
+      <!-- AI 技能柜：归入 AI 模式子目录 -->
+      <div class="ai-subdir">
+        <button class="ai-subdir-head" id="btnSkToggle" type="button" aria-expanded="false">
+          <span class="as-ic">✦</span><span class="as-txt"><b>AI 技能柜</b><small>沉淀好用的 AI 工具 / skill，采纳与引用后做对计分</small></span><span class="as-caret">▾</span>
+        </button>
+        <div class="ai-subdir-body hidden" id="skBody">
+          <div class="field"><input id="skName" placeholder="技能名（如 辅助线讲解）"></div>
+          <div class="field"><select id="skType"><option>提示词</option><option>外部AI工具</option><option>自蒸馏skill</option><option>答题工具</option></select></div>
+          <div class="field"><input id="skScene" placeholder="场景（如 初中几何）"></div>
+          <div class="field"><input id="skRef" placeholder="来源/依赖（自蒸馏必填）"></div>
+          <button class="primary-btn" id="btnSkSubmit" type="button">提交技能卡</button>
+          <button class="ghost-btn" id="btnSkAdopt" type="button">同学采纳（有用）</button>
+          <button class="ghost-btn" id="btnSkEffect" type="button">引用后独立做对</button>
+          <div id="skCab"></div>
+        </div>
+      </div>
+    </div>
+    <!-- 第三方 AI 平台配置归入 AI 模式区块下 -->
+    <div class="card" id="customAiCard">
+      <p class="card-label">自带 AI 平台（API Key）</p>
+      <p class="q-meta">用你自己的 DeepSeek / 豆包 / 千问账号：拍题切图后，系统把图片与原有提示词（转录、求解、圈画、分级讲题）发给该平台，结果回填错题本。配置只存本机浏览器，不上传。</p>
+      <div class="field">
+        <label for="aiPreset">平台预设</label>
+        <select id="aiPreset">
+          <option value="deepseek">DeepSeek</option>
+          <option value="doubao">豆包（火山方舟）</option>
+          <option value="qianwen">通义千问（百炼）</option>
+          <option value="custom">自定义（OpenAI 兼容）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="aiBaseUrl">API 地址（Base URL）</label>
+        <input type="url" id="aiBaseUrl" placeholder="https://api.deepseek.com/v1" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="aiKey">API Key</label>
+        <input type="password" id="aiKey" placeholder="sk-..." autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="aiModel">文本模型</label>
+        <input type="text" id="aiModel" placeholder="deepseek-chat" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="aiVision">多模态模型（识图，可留空则用文本模型）</label>
+        <input type="text" id="aiVision" placeholder="qwen-vl-plus" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <button class="ghost-btn" id="btnAiSave" type="button">保存并启用</button>
+        <button class="ghost-btn" id="btnAiClear" type="button">清除配置</button>
+      </div>
+      <p id="aiConfigStatus" class="q-meta"></p>
+    </div>
+    <div class="card">
+      <p class="card-label">界面风格</p>
+      <div class="field">
+        <label for="setTheme">明暗模式</label>
+        <select id="setTheme">
+          <option value="auto">跟随系统</option>
+          <option value="light">浅色</option>
+          <option value="dark">深色</option>
+        </select>
+      </div>
+      <p class="q-meta">选一种风格，整套配色与细节立即切换。每种风格仍可单独切换明暗。</p>
+      <div class="skin-grid" id="skinGrid" role="group" aria-label="界面风格">
+        <button class="skin-opt" data-skin="paper" type="button" aria-pressed="true">
+          <span class="skin-swatch"><i style="background:#f7f7f5"></i><i style="background:#1b2026"></i><i style="background:#a3671c"></i></span>
+          <span class="skin-name">纸卷</span><span class="skin-sub">冷灰 · 琥珀</span>
+        </button>
+        <button class="skin-opt" data-skin="ranked" type="button" aria-pressed="false">
+          <span class="skin-swatch"><i style="background:#0e1515"></i><i style="background:#e8f3f0"></i><i style="background:#2fd6a8"></i></span>
+          <span class="skin-name">段位</span><span class="skin-sub">深墨 · 荧光青</span>
+        </button>
+        <button class="skin-opt" data-skin="specimen" type="button" aria-pressed="false">
+          <span class="skin-swatch"><i style="background:#f7f8f5"></i><i style="background:#1c2b24"></i><i style="background:#2f6b4f"></i></span>
+          <span class="skin-name">标本</span><span class="skin-sub">冷白 · 墨绿</span>
+        </button>
+        <button class="skin-opt" data-skin="store" type="button" aria-pressed="false">
+          <span class="skin-swatch"><i style="background:#fbfaf6"></i><i style="background:#23211c"></i><i style="background:#d8562f"></i></span>
+          <span class="skin-name">便利店</span><span class="skin-sub">暖白 · 橘红</span>
+        </button>
+        <button class="skin-opt" data-skin="nightshift" type="button" aria-pressed="false">
+          <span class="skin-swatch"><i style="background:#121722"></i><i style="background:#e8ecf3"></i><i style="background:#e3a259"></i></span>
+          <span class="skin-name">夜航</span><span class="skin-sub">蓝黑 · 暖橙</span>
+        </button>
+        <button class="skin-opt" data-skin="sticker" type="button" aria-pressed="false">
+          <span class="skin-swatch"><i style="background:#faf7f3"></i><i style="background:#2e2430"></i><i style="background:#9c3f7a"></i></span>
+          <span class="skin-name">手账</span><span class="skin-sub">奶油 · 玫紫</span>
+        </button>
+      </div>
+    </div>
+    <div class="card">
+      <p class="card-label">无障碍</p>
+      <div class="field">
+        <label for="setMotion">动态效果</label>
+        <select id="setMotion">
+          <option value="auto">跟随系统</option>
+          <option value="reduce">减少动态效果</option>
+          <option value="full">保持动态效果</option>
+        </select>
+      </div>
+      <button class="ghost-btn" id="btnContrast" type="button" aria-pressed="false">增强对比度：关闭</button>
+      <p class="q-meta">减少动效会关掉页面切换与按钮过渡；增强对比度只调整颜色，不改变字号与布局。</p>
+    </div>
+    <div class="card">
+      <p class="card-label">学习搭子 · 演示数据</p>
+      <p class="q-meta">通讯录、任务大厅、榜单与技能柜为前端演示数据，存于本机浏览器。</p>
+      <div class="field">
+        <button class="ghost-btn" id="btnDemoReset" type="button">重置为演示数据</button>
+      </div>
+    </div>
+    <div class="card">
+      <p class="card-label">数据备份</p>
+      <button class="ghost-btn" id="btnExport" type="button">导出 JSON 备份</button>
+      <button class="ghost-btn" id="btnExportDiag" type="button">导出诊断信息（不含题目内容）</button>
+      <label class="ghost-btn file-label" for="importFile">导入 JSON 备份</label>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+    <div class="card">
+      <p class="card-label">危险操作</p>
+      <button class="danger-btn" id="btnReset" type="button">清空为空白起点</button>
+      <p class="q-meta">清空学习痕迹，保留称呼与设置；操作前会先自动下载一份备份。</p>
+    </div>
+  </section>
+
+</main>
+
+<!-- 错题本筛选悬浮窗：遮罩 + 最上层卡片，点「确定」才应用 -->
+<div class="modal hidden" id="wbFilterModal">
+  <div class="modal-mask" id="wbFilterMask"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="筛选错题">
+    <p class="modal-title">筛选</p>
+    <div class="filter-row">
+      <label for="wbKp">知识点</label>
+      <select id="wbKp"><option value="">全部知识点</option></select>
+    </div>
+    <div class="filter-row">
+      <label for="wbCause">错因</label>
+      <select id="wbCause"><option value="">全部错因</option></select>
+    </div>
+    <div class="filter-row">
+      <label for="wbGrade">学段</label>
+      <select id="wbGrade"><option value="">全部学段</option></select>
+    </div>
+    <div class="filter-row">
+      <label for="wbRepeat">次数</label>
+      <select id="wbRepeat"><option value="">全部次数</option></select>
+    </div>
+    <div class="filter-row">
+      <label for="wbStatus">状态</label>
+      <select id="wbStatus">
+        <option value="">全部状态</option>
+        <option value="untagged">未选错因</option>
+        <option value="active">进行中</option>
+        <option value="retired">已不用再练</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="ghost-btn" id="btnWbReset" type="button">重置</button>
+      <button class="primary-btn" id="btnWbApply" type="button">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 错题卡：发送时选题悬浮窗（以错题本列表为基础 + 筛选） -->
+<div class="wc-modal hidden" id="wcPickModal">
+  <div class="wc-mask" id="wcPickMask"></div>
+  <div class="wc-sheet" role="dialog" aria-modal="true" aria-label="选择要发送的错题">
+    <div class="wc-sheet-head">
+      <b>选择错题卡</b>
+      <button class="link-btn" id="btnWcPickClose" type="button">关闭</button>
+    </div>
+    <div class="wc-filter-row">
+      <select id="wcSubject"><option value="">全部学科</option></select>
+      <select id="wcKp"><option value="">全部知识点</option></select>
+    </div>
+    <div id="wcPickList" class="wc-pick-list"></div>
+    <div class="wc-sheet-foot">
+      <button class="primary-btn" id="btnWcPickDone" type="button">完成 · 发送此题</button>
+    </div>
+  </div>
+</div>
+
+<!-- 错题卡：接收时查看悬浮窗（图片可缩放 + 题干，点空白返回对话） -->
+<div class="wc-modal hidden" id="wcViewModal">
+  <div class="wc-mask" id="wcViewMask"></div>
+  <div class="wc-sheet wc-view-sheet" role="dialog" aria-modal="true" aria-label="查看错题卡">
+    <div class="wc-sheet-head">
+      <b>错题卡</b>
+      <span class="q-meta" id="wcViewFrom"></span>
+      <button class="link-btn" id="btnWcViewClose" type="button">关闭</button>
+    </div>
+    <div class="wc-view-body">
+      <div class="wc-img-wrap" id="wcViewImgWrap">
+        <img id="wcViewImg" alt="错题原题图片">
+        <p class="wc-img-hint">点图片放大 / 缩小 · 点图片外空白处返回对话</p>
+      </div>
+      <div class="wc-view-stem">
+        <p class="card-label">题目 · 文字版（AI 识别）</p>
+        <div id="wcViewStem" class="q-stem"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AI 出题等待浮窗：点击出题后立刻显示，试题呈现/失败后关闭；遮罩拦截重复点击 -->
+<div class="modal modal-pop hidden" id="genModal" role="dialog" aria-modal="true" aria-label="试题生成中">
+  <div class="modal-mask"></div>
+  <div class="pop-card gen-card" role="status" aria-live="polite">
+    <div class="gen-spinner" aria-hidden="true"><span></span><span></span><span></span></div>
+    <p class="pop-title">试题生成中…</p>
+    <p class="pop-note">AI 正在为你出一道变式题，完成后会自动显示，请稍候。</p>
+  </div>
+</div>
+
+<!-- 新建自定义知识点：悬浮窗录入，避免手机软键盘遮挡就地输入条 -->
+<!-- 英雄榜点人名：TA 的公开主页（只用榜单公开字段，不读备注、不造私有数据） -->
+<div class="modal modal-pop hidden" id="viewerModal" role="dialog" aria-modal="true" aria-label="TA 的公开主页">
+  <div class="modal-mask" id="viewerMask"></div>
+  <div class="pop-card">
+    <p class="pop-title">TA 的公开主页</p>
+    <div class="viewer-identity">
+      <span class="viewer-avatar" id="viewerInitial">匿</span>
+      <div>
+        <b id="viewerName"></b>
+        <div id="viewerCode" class="q-meta"></div>
+        <div id="viewerBadge" class="tag hidden"></div>
+      </div>
+    </div>
+    <div class="viewer-stats">
+      <div><b id="viewerRank">—</b><span>本赛道名次</span></div>
+      <div><b id="viewerScore">—</b><span>本赛道分</span></div>
+      <div><b id="viewerRep">—</b><span>收到点赞</span></div>
+    </div>
+    <p id="viewerSeason" class="q-meta"></p>
+    <p id="viewerTags" class="q-meta"></p>
+    <p class="q-meta">公开主页只用昵称 + 代号，不显示好友备注；雷达、徽章与技能柜为本人可见，不在此展示。</p>
+    <div class="modal-actions">
+      <button class="primary-btn" id="btnViewerClose" type="button">返回榜单</button>
+    </div>
+  </div>
+</div>
+
+<!-- 详情线索栏点字修订：知识点 / 错因共用，选中即保存、不改历史 -->
+<div class="modal modal-pop hidden" id="qdEditModal" role="dialog" aria-modal="true" aria-label="修订线索栏">
+  <div class="modal-mask" id="qdEditMask"></div>
+  <div class="pop-card">
+    <p class="pop-title" id="qdEditTitle">修改</p>
+    <p class="pop-note" id="qdEditNote"></p>
+    <select id="qdEditSelect" class="pop-input"></select>
+    <div class="modal-actions">
+      <button class="ghost-btn" id="btnQdEditCancel" type="button">取消</button>
+      <button class="primary-btn" id="btnQdEditOk" type="button">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal modal-pop hidden" id="kpCreateModal" role="dialog" aria-modal="true" aria-label="新建知识点">
+  <div class="modal-mask" id="kpCreateMask"></div>
+  <div class="pop-card">
+    <p class="pop-title" id="kpCreateTitle">新建知识点</p>
+    <p class="pop-note" id="kpCreateSub"></p>
+    <input type="text" id="kpCreateInput" class="kp-create-input pop-input" maxlength="24"
+           placeholder="输入你自己的知识点叫法" autocomplete="off">
+    <p class="pop-note">新建后会挂在该词条下，与已有下级词条并列，可选中录入、进学情、能出题。</p>
+    <div class="modal-actions">
+      <button class="ghost-btn" id="btnKpCreateCancel" type="button">取消</button>
+      <button class="primary-btn" id="btnKpCreateOk" type="button">新建</button>
+    </div>
+  </div>
+</div>
+
+<!-- 相似度提示：输入名与已有词条相似时，选已有词条或坚持新建 -->
+<div class="modal modal-pop hidden" id="kpSimModal" role="dialog" aria-modal="true" aria-label="发现相似知识点">
+  <div class="modal-mask" id="kpSimMask"></div>
+  <div class="pop-card">
+    <p class="pop-title">发现相似知识点</p>
+    <p class="pop-note" id="kpSimNote"></p>
+    <div id="kpSimList" class="sim-list"></div>
+    <div class="modal-actions">
+      <button class="ghost-btn" id="btnKpSimCancel" type="button">取消</button>
+      <button class="ghost-btn" id="btnKpSimForce" type="button">坚持新建</button>
+    </div>
+  </div>
+</div>
+
+<!-- 原卷大图：点题面或「看整页原卷」打开，点背景 / 关闭按钮 / Esc 退出 -->
+<div id="imgLightbox" class="img-lightbox hidden" role="dialog" aria-modal="true" aria-label="查看原卷大图">
+  <button id="btnLightboxClose" class="lightbox-close" type="button">关闭</button>
+  <img id="lightboxImg" alt="原卷大图">
+</div>
+
+<nav id="tabbar" role="navigation" aria-label="主导航">
+  <button class="tab active" data-tab="home" type="button"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h3l1.5-2h9L18 8h3v11H3z"/><circle cx="12" cy="13.5" r="3.2"/></svg><span>首页</span></button>
+  <button class="tab" data-tab="wrongbook" type="button"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M8 5v14M4 10h4"/></svg><span>错题本</span></button>
+  <button class="tab" data-tab="quiz" type="button"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><circle cx="9" cy="11" r="2"/><circle cx="15" cy="11" r="2"/><path d="M8 15h8"/></svg><span>搭子</span></button>
+  <button class="tab" data-tab="insight" type="button"><svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg><span>学情</span></button>
+</nav>
+
+<div id="toast" class="toast hidden"></div>
+
+<!-- 切图页方向兜底：旋转图标悬浮在视口左右两侧（fixed，不受页面 transform 影响）。
+     默认隐藏，仅进入切图页时由 showView 显示，保证大图一屏也能点到。 -->
+<div id="gateRotFloat" class="gate-rot-float hidden" role="group" aria-label="照片方向不正时可旋转">
+  <button id="btnGateRotLeft" class="rot-float" type="button" aria-label="逆时针旋转90度" title="逆时针转正">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>
+  </button>
+  <button id="btnGateRotRight" class="rot-float rot-cw" type="button" aria-label="顺时针旋转90度" title="顺时针转正">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>
+  </button>
+</div>
+
+<!-- 云服务 SDK（同源打包，无外部 CDN 依赖，规避国内移动网络对 jsdelivr 的拦截/拖慢）：
+     仅提供免密钥 LLM 调用客户端；publishableKey 为前端公开配置，非长期密钥 -->
+<script src="cloud-sdk.js?v=20261202c"></script>
+<script>
+  /* 来自云服务激活下发的 publicConfig，由 ZD.model.initCloud 注入客户端。
+     这是发布域下的公开配置，可写进前端；真实密钥永远留在服务端。 */
+  /* 云同步为可选能力。不填 ZD_CLOUD 时，工作台以「演示模式」运行：
+     内置演示种子数据、本地 localStorage 存储、界面全可用。
+     要接自己的云数据库与免密钥 AI，取消下面注释并填入你的 publicConfig（见 webapp/schema/）。
+  window.ZD_CLOUD = {
+    endpoint: 'https://your-cloud-endpoint.example.com',
+    publishableKey: 'wbpk_YOUR_PUBLISHABLE_KEY',
+    oauthRelayBaseUrl: 'https://your-oauth-relay.example.com/oauth'
+  };
+  */
+</script>
+<script src="data.js?v=20261202c"></script>
+<!-- 演示数据：仅首次打开注入，让首页/错题本/学情开箱有数据；排在 core.js 之前 -->
+<script src="demo-seed.js?v=20261202c"></script>
+<script src="core.js?v=20261202c"></script>
+<script src="model.js?v=20261202c"></script>
+<!-- 第三方 AI 平台适配（用户自带 API Key），依赖 ZD_MODEL；app.js 启动时优先接管 -->
+<script src="custom-ai.js?v=20261202c"></script>
+<!-- 学习搭子 / 任务大厅（前端演示数据），供错题详情提问与测验 tab 共用 -->
+<script src="social.js?v=20261202c"></script>
+<!-- 测验 tab 四大功能复用的模块 + 适配层 -->
+<script src="module-bridge.js?v=20261202c"></script>
+<script src="quiz.js?v=20261202c"></script>
+<script src="printpaper.js?v=20261202c"></script>
+<script src="skills.js?v=20261202c"></script>
+<script src="rank.js?v=20261202c"></script>
+<script src="identity.js?v=20261202c"></script>
+<script src="app.js?v=20261202c"></script>
+<!-- 本轮界面改造：搭子（微信式）/ 专题自测 / 组卷打印 / 错题卡悬浮层；依赖 app.js 暴露的 ZD_NAV -->
+<script src="features.js?v=20261202c"></script>
+<script src="features-topic.js?v=20261202c"></script>
+<script src="features-paper.js?v=20261202c"></script>
+</body>
+</html>

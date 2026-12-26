@@ -1,0 +1,57 @@
+<view style="{{themeStyle}}" class="page partner-page">
+  <!-- 顶部切换：联系人 / 群组 / 圈子 / 英雄榜 -->
+  <view class="tabs">
+    <view class="tab {{tab === 'contacts' ? 'on' : ''}}" data-tab="contacts" bindtap="setTab">联系人</view>
+    <view class="tab {{tab === 'groups' ? 'on' : ''}}" data-tab="groups" bindtap="setTab">群组</view>
+    <view class="tab {{tab === 'circles' ? 'on' : ''}}" data-tab="circles" bindtap="setTab">圈子</view>
+    <view class="tab {{tab === 'rank' ? 'on' : ''}}" data-tab="rank" bindtap="setTab">英雄榜</view>
+  </view>
+
+  <!-- 联系人 -->
+  <view wx:if="{{tab === 'contacts'}}" class="card">
+    <view class="section-title">联系人 · 备注优先</view>
+    <view wx:for="{{contacts}}" wx:key="id" class="contact" data-id="{{item.id}}" data-name="{{item.display}}" bindtap="openChat">
+      <view class="avatar">{{item.initial}}</view>
+      <view class="contact-main">
+        <view class="row between"><b>{{item.display}}</b><text class="muted">{{item.online ? '在线' : '离线'}}</text></view>
+        <view class="muted">{{item.alias}} · 点开发消息</view>
+      </view>
+      <text class="arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 群组：只留按钮，点了没反应 -->
+  <view wx:if="{{tab === 'groups'}}" class="card">
+    <view class="section-title">群组</view>
+    <view class="muted tip">群组功能规划中，当前仅展示入口</view>
+    <view wx:for="{{groups}}" wx:key="id" class="plain-row">
+      <view><b>{{item.name}}</b><view class="muted">{{item.count}} 人 · 群聊入口</view></view>
+      <text class="tag">进入</text>
+    </view>
+  </view>
+
+  <!-- 圈子：只留按钮，点了没反应 -->
+  <view wx:if="{{tab === 'circles'}}" class="card">
+    <view class="section-title">圈子</view>
+    <view class="muted tip">圈子功能规划中，当前仅展示入口</view>
+    <view wx:for="{{circles}}" wx:key="id" class="plain-row">
+      <view><b>{{item.name}}</b><view class="muted">{{item.count}} 位同伴 · 圈子入口</view></view>
+      <text class="tag">看看</text>
+    </view>
+  </view>
+
+  <!-- 英雄榜：五赛道预览 + 入口 -->
+  <view wx:if="{{tab === 'rank'}}" class="card">
+    <view class="section-title">英雄榜 · 匿名五赛道</view>
+    <view class="sub">公开榜只用昵称 + 系统代号，不读任何好友备注</view>
+    <view wx:if="{{rankOpen}}" class="rank-preview">
+      <view wx:for="{{rankPreview}}" wx:key="uid" class="rank-row">
+        <text class="rank-no">{{index + 1}}</text>
+        <b>{{item.name}}</b>
+        <text class="code">{{item.systemCode}}</text>
+        <text class="lb-score">{{item.score}}</text>
+      </view>
+    </view>
+    <button class="btn btn-primary btn-block mt" bindtap="goRank">查看五赛道完整榜单 ›</button>
+  </view>
+</view>

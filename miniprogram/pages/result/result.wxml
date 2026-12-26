@@ -1,0 +1,65 @@
+<view style="{{themeStyle}}" class="page">
+  <!-- 扫描过渡态 -->
+  <view wx:if="{{stage === 'scan'}}" class="card scan-card">
+    <view class="scan-thumb"><image src="{{figure}}" class="scan-img" /><view class="scan-line"></view></view>
+    <view class="center scan-hint">{{scanHint}}</view>
+    <view class="link center" bindtap="recrop">取消识别</view>
+  </view>
+
+  <!-- 失败卡：明确原因 + 多个出口 -->
+  <view wx:if="{{stage === 'fail'}}" class="card scan-fail">
+    <view class="section-title">{{fail.title}}</view>
+    <view class="error-text">{{fail.text}}</view>
+    <view wx:if="{{fail.raw}}" class="fail-raw-title">原始错误信息</view>
+    <view wx:if="{{fail.raw}}" class="muted">{{fail.raw}}</view>
+    <button wx:if="{{fail.kind === 'needLogin'}}" class="btn btn-primary btn-block" bindtap="goLogin">去登录 WorkBuddy</button>
+    <button class="btn btn-primary btn-block" bindtap="retry">重试本题</button>
+    <button class="btn btn-ghost btn-block" bindtap="recrop">重新切题图</button>
+    <button class="btn btn-ghost btn-block" bindtap="retake">重拍这张</button>
+    <button class="btn btn-ghost btn-block" bindtap="album">从相册换一张</button>
+    <button class="btn btn-ghost btn-block" bindtap="skip">跳过，返回</button>
+  </view>
+
+  <!-- 识别结果 -->
+  <block wx:if="{{stage === 'result' && q}}">
+    <view class="card">
+      <view wx:if="{{figure}}" class="paper-lead">
+        <view class="card-label">题面原卷（点图看大图）</view>
+        <image src="{{figure}}" class="qd-figure-img" mode="widthFix" bindtap="zoomFigure" />
+        <view wx:if="{{fullPage}}" class="link" bindtap="zoomFull">看整页原卷</view>
+      </view>
+      <view class="card-label">文字版（可核对）</view>
+      <view class="q-stem">{{q.stem}}</view>
+      <view wx:for="{{q.options}}" wx:key="*this" class="q-option">{{item}}</view>
+    </view>
+
+    <view class="card">
+      <view class="card-label">答案</view>
+      <view class="q-answer">{{q.answer || '（识别阶段不填答案，以下为求解结果，请以题面为准核对）'}}</view>
+      <view wx:if="{{q.turn}}" class="q-turn">关键一步：{{q.turn}}</view>
+      <view class="link" bindtap="toggleAnalysis">{{analysisOpen ? '收起完整解析' : '展开完整解析'}}</view>
+      <view wx:if="{{analysisOpen}}" class="q-analysis">{{q.analysis || '暂无解析'}}</view>
+    </view>
+
+    <view class="card">
+      <view class="card-label">这道题为什么错？（选一个）</view>
+      <view class="cause-btns">
+        <view wx:for="{{causeBtns}}" wx:key="id" class="cause-btn {{cause === item.id ? 'on' : ''}}" data-id="{{item.id}}" bindtap="pickCause">{{item.name}}</view>
+      </view>
+      <view wx:if="{{showCustom}}" class="custom-box">
+        <input class="input" placeholder="输入错因，例如「单位换算总错」" maxlength="20" bindinput="onCustomCause" />
+        <view class="btn-row">
+          <button class="btn btn-ghost" bindtap="cancelCustom">收起</button>
+          <button class="btn btn-primary" bindtap="confirmCustom">确认标签</button>
+        </view>
+      </view>
+      <view wx:if="{{causeSubs.length}}" class="cause-confirmed">已选：{{causeSubs[0]}}</view>
+    </view>
+
+    <button class="btn btn-primary btn-block" bindtap="record">录入错题本</button>
+    <view class="btn-row mt">
+      <button class="btn btn-ghost" bindtap="previewOnly">只看答案</button>
+      <button class="btn btn-ghost" bindtap="recropAnother">再切一道</button>
+    </view>
+  </block>
+</view>

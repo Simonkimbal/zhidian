@@ -1,0 +1,36 @@
+<view style="{{themeStyle}}" class="page">
+  <view class="card">
+    <view class="row between">
+      <view class="card-title">同知识点试题</view>
+      <text class="tag">{{kp}}</text>
+    </view>
+    <view wx:if="{{loading}}" class="center muted loading">AI 正在生成同知识点试题…</view>
+    <view wx:if="{{message}}" class="message">{{message}}</view>
+
+    <view wx:if="{{q && !loading}}">
+      <view class="section-label">题干</view>
+      <view class="stem">{{q.stem}}</view>
+      <view wx:if="{{q.options.length}}" class="options">
+        <view wx:for="{{q.options}}" wx:key="*this" class="opt {{pickedMap[index] ? 'picked' : ''}}" data-index="{{index}}" bindtap="toggleOption">
+          <text class="opt-mark">{{pickedMap[index] ? '●' : '○'}}</text><text class="opt-text">{{item}}</text>
+        </view>
+      </view>
+      <view wx:if="{{!submitted}}" class="btn btn-primary btn-block" bindtap="submit">提交作答</view>
+
+      <view wx:if="{{submitted}}" class="result">
+        <view class="result-head {{result.ok ? 'ok' : 'ng'}}">{{result.ok ? '✓ 答对了' : '✗ 答错了'}}</view>
+        <view class="section-label">参考答案</view>
+        <view class="box">{{q.answer}}</view>
+        <view wx:if="{{q.turn}}" class="turn">关键转折：{{q.turn}}</view>
+        <view wx:if="{{q.analysis}}" class="section-label">解析</view>
+        <view wx:if="{{q.analysis}}" class="box">{{q.analysis}}</view>
+        <view wx:if="{{result.comment}}" class="box gray">{{result.comment}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{q && !loading}}" class="card">
+    <view class="btn btn-ghost btn-block" bindtap="generate">再出一道</view>
+    <view class="btn btn-primary btn-block mt" bindtap="saveToBook">录入错题本</view>
+  </view>
+</view>

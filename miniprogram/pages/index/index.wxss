@@ -1,0 +1,143 @@
+.page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 32rpx 28rpx 60rpx;
+}
+
+.hero {
+  padding: 24rpx 0 36rpx;
+}
+
+.eyebrow {
+  font-size: 22rpx;
+  color: #6b7a90;
+}
+
+.title {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 40rpx;
+  font-weight: 500;
+  color: #16243a;
+}
+
+.subtitle {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 26rpx;
+  color: #6b7a90;
+}
+
+.section {
+  margin-top: 28rpx;
+}
+
+.section-title {
+  display: block;
+  margin-bottom: 16rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #16243a;
+}
+
+.question-list {
+  background: #ffffff;
+  border-radius: 18rpx;
+  overflow: hidden;
+}
+
+.question-row {
+  display: flex;
+  align-items: flex-start;
+  padding: 24rpx;
+  border-bottom: 1rpx solid #edf0f5;
+}
+
+.question-row.selected {
+  background: #f0f6ff;
+}
+
+.question-meta {
+  flex: 1;
+}
+
+.tag {
+  display: block;
+  font-size: 22rpx;
+  color: #2f6fb5;
+}
+
+.kp {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 26rpx;
+  font-weight: 500;
+  color: #16243a;
+}
+
+.stem {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  line-height: 1.5;
+  color: #5b6b7b;
+}
+
+.check {
+  width: 40rpx;
+  text-align: right;
+  font-size: 30rpx;
+  color: #2f6fb5;
+}
+
+.card-preview {
+  width: 100%;
+  min-height: 320rpx;
+  background: #ffffff;
+  border-radius: 18rpx;
+  overflow: hidden;
+}
+
+.card-image {
+  width: 100%;
+}
+
+.card-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 320rpx;
+  font-size: 24rpx;
+  color: #7b8794;
+}
+
+.share-button {
+  margin-top: 24rpx;
+  background: #2f6fb5;
+  color: #ffffff;
+  border-radius: 999rpx;
+  font-size: 28rpx;
+}
+
+.hint {
+  display: block;
+  margin-top: 14rpx;
+  font-size: 22rpx;
+  line-height: 1.5;
+  color: #7b8794;
+}
+
+.footer {
+  margin-top: 40rpx;
+  font-size: 22rpx;
+  line-height: 1.5;
+  color: #98a2b3;
+}
+
+.hidden-canvas {
+  position: fixed;
+  left: -9999rpx;
+  top: -9999rpx;
+  width: 500px;
+  height: 400px;
+}

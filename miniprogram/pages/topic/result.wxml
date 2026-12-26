@@ -1,0 +1,25 @@
+<view style="{{themeStyle}}" class="page">
+  <view class="card center">
+    <view class="score">{{rate}}%</view>
+    <view class="sub">正确率 · 答对 {{right}} / {{total}} 题</view>
+    <view class="comment">{{comment}}</view>
+  </view>
+  <view class="card">
+    <view class="row between"><text class="muted">错题主要知识点</text><b>{{topKp}}</b></view>
+    <view class="hr"></view>
+    <view class="row between"><text class="muted">主要错因</text><b>{{topCause}}</b></view>
+    <view class="muted tip">答错的题已按康奈尔结构自动录入错题本</view>
+  </view>
+  <view class="card">
+    <view class="card-title">逐题回顾</view>
+    <view wx:for="{{review}}" wx:key="idx" class="review" data-index="{{index}}" bindtap="openReview">
+      <text class="badge {{item.ok ? 'ok' : 'ng'}}">{{item.ok ? '✓' : '✗'}}</text>
+      <view class="review-main"><b>第 {{item.idx + 1}} 题 · {{item.kp}}</b><view class="ellipsis muted">{{item.stem}}</view></view>
+      <text class="arrow">›</text>
+    </view>
+  </view>
+  <view class="btn-row">
+    <button class="btn btn-ghost" bindtap="again">再测一套</button>
+    <button class="btn btn-primary" bindtap="goHome">回到首页</button>
+  </view>
+</view>

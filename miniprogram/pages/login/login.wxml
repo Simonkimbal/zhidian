@@ -1,0 +1,10 @@
+<view style="{{themeStyle}}" class="page">
+  <view class="card center">
+    <view class="logo">知</view>
+    <view class="section-title">登录知点</view>
+    <view class="sub">微信一键登录，错题与学情自动云端同步</view>
+    <button class="btn btn-primary btn-block mt" loading="{{loading}}" bindtap="login">微信登录</button>
+    <view wx:if="{{error}}" class="error">{{error}}</view>
+    <view class="muted tip">首次使用会自动生成默认昵称「知点同学·xxxx」，可在设置里随时修改。</view>
+  </view>
+</view>

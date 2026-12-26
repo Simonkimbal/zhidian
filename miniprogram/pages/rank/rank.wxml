@@ -1,0 +1,57 @@
+<view style="{{themeStyle}}" class="page">
+  <view class="hall">
+    <view class="hall-title">英雄榜 · 五赛道</view>
+    <view class="hall-sub">不设总榜，每个赛道独立结算 · 匿名昵称 + 系统代号 · 点赞只加声望不改学习分</view>
+    <view class="dim-grid">
+      <view wx:for="{{dims}}" wx:key="key" class="dim-card {{dim === item.key ? 'on' : ''}}" data-index="{{index}}" bindtap="switchDim">
+        <view class="dim-name">{{item.game}}</view>
+        <view class="dim-desc">{{item.desc}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="row between">
+      <picker mode="selector" range="{{regionNames}}" value="{{regionIndex}}" bindchange="onRegion">
+        <view class="picker-sm">{{regionNames[regionIndex]}} ▾</view>
+      </picker>
+      <picker mode="selector" range="{{periodNames}}" value="{{periodIndex}}" bindchange="onPeriod">
+        <view class="picker-sm">{{periodNames[periodIndex]}} ▾</view>
+      </picker>
+    </view>
+    <view class="hr"></view>
+    <view class="sub">当前赛道：{{dimMeta[dimIndex].game}} · 共 {{board.total}} 人参与 · 公开榜不显示好友备注</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="card center muted">榜单结算中…</view>
+
+  <view wx:if="{{!loading}}" class="card">
+    <view wx:for="{{board.list}}" wx:key="uid" class="lbrow {{item.top3 ? 'top' : ''}} {{item.uid === 'me' ? 'me' : ''}}">
+      <view class="lb-rank">{{item.rank}}</view>
+      <view class="lb-main">
+        <view class="row between">
+          <view class="lb-name" data-uid="{{item.uid}}" bindtap="viewProfile">
+            <b>{{item.name}}</b>
+            <text wx:if="{{item.systemCode}}" class="code">{{item.systemCode}}</text>
+          </view>
+          <view class="lb-score">{{item.score}}</view>
+        </view>
+        <view class="muted">{{item.tier}} · {{item.tags[0] || ''}} {{item.tags[1] ? '· ' + item.tags[1] : ''}}</view>
+        <view wx:if="{{item.top3}}" class="reward-mark">前三 · 专属装扮</view>
+      </view>
+      <button wx:if="{{item.uid !== 'me'}}" class="like-btn {{likedMap[item.uid] ? 'liked' : ''}}" data-uid="{{item.uid}}" bindtap="like"><text class="like-heart">♥</text><text class="like-num">{{item.reputation}}</text></button>
+    </view>
+    <view wx:if="{{board.list.length === 0}}" class="empty">本赛道本周期暂无结算数据</view>
+  </view>
+
+  <view wx:if="{{board.me && !board.me.top3}}" class="card me-sticky">
+    <view class="card-title">我的位置</view>
+    <view class="row between">
+      <view>第 {{board.me.rank}} 名 · {{board.me.name}} <text class="code">{{board.me.systemCode}}</text></view>
+      <b>{{board.me.score}}</b>
+    </view>
+    <view class="muted">{{board.me.tier}} · {{board.me.tags[0] || ''}}</view>
+  </view>
+
+  <button class="btn btn-ghost btn-block mt" bindtap="goProfile">进入个人主页 · 五维雷达 / 徽章墙 / 技能柜</button>
+</view>

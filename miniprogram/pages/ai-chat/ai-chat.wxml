@@ -1,0 +1,27 @@
+<view style="{{themeStyle}}" class="chat-page">
+  <scroll-view class="messages" scroll-y scroll-into-view="{{scrollToMsg}}" scroll-with-animation>
+    <view class="q-card">
+      <view class="q-label">正在讨论的错题</view>
+      <view class="q-stem">{{q.stem}}</view>
+      <view class="q-meta">{{q.kp}} · {{q.cause}}</view>
+    </view>
+    <view wx:for="{{messages}}" wx:key="id" id="msg-{{item.id}}" class="msg-row {{item.role}}">
+      <view class="bubble {{item.role}}">{{item.text}}</view>
+    </view>
+    <view wx:if="{{busy}}" class="typing">AI 正在思考…</view>
+  </scroll-view>
+
+  <view class="composer">
+    <view wx:if="{{showPlus}}" class="plus-panel">
+      <view class="plus-item" bindtap="plusPhoto"><view class="pi-ic">▧</view><text>图片</text></view>
+      <view class="plus-item" bindtap="plusQuestion"><view class="pi-ic">?</view><text>问关键一步</text></view>
+    </view>
+    <view class="input-row">
+      <view class="mic-btn" bindtap="toggleInputMode">{{inputMode === 'text' ? '🎤' : '⌨'}}</view>
+      <input wx:if="{{inputMode === 'text'}}" class="text-input" placeholder="与 AI 就这题多轮讨论" value="{{input}}" bindinput="onInput" confirm-type="send" bindconfirm="sendText" />
+      <view wx:else class="voice-btn {{recording ? 'recording' : ''}}" bindtouchstart="onVoiceStart" bindtouchend="onVoiceEnd">{{recording ? '松开结束' : '按住说话'}}</view>
+      <view class="plus-btn" bindtap="togglePlus">＋</view>
+      <view class="send-btn" bindtap="sendText">发送</view>
+    </view>
+  </view>
+</view>

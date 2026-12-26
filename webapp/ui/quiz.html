@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>知点 · 题本组卷与重做</title>
+<link rel="stylesheet" href="vendor/styles.css">
+<style>
+  .zd-app{max-width:560px;margin:0 auto;padding:14px 14px 80px;font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:var(--text,#222)}
+  .zd-app h1{font-size:18px;margin:4px 0 2px}
+  .zd-app .sub{font-size:12px;color:var(--text-sub,#888);margin-bottom:14px}
+  .zd-card{background:var(--paper,#fff);border:1px solid var(--line,#e5e5e5);border-radius:12px;padding:14px;margin-bottom:12px}
+  .zd-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+  .zd-row label{font-size:12px;color:var(--text-sub,#888)}
+  select,input,textarea,button{font-family:inherit;font-size:14px}
+  select,input,textarea{border:1px solid var(--line,#ddd);border-radius:8px;padding:8px;background:var(--paper,#fff);color:var(--text,#222)}
+  select{min-width:120px}
+  textarea{width:100%;min-height:64px;box-sizing:border-box;resize:vertical}
+  .btn{border:1px solid var(--accent,#409eff);color:var(--accent,#409eff);background:transparent;border-radius:8px;padding:8px 14px;cursor:pointer}
+  .btn.primary{background:var(--accent,#409eff);color:#fff}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .qitem{border-top:1px dashed var(--line,#e5e5e5);padding:10px 0}
+  .qitem:first-child{border-top:none}
+  .qstem{font-size:14px;line-height:1.6}
+  .qmeta{font-size:11px;color:var(--text-sub,#999);margin-top:4px}
+  .qanswer{margin-top:6px}
+  .verdict{font-size:12px;margin-top:6px;padding:6px 8px;border-radius:6px}
+  .verdict.ok{background:rgba(64,184,96,.12);color:#2a8a45}
+  .verdict.no{background:rgba(220,80,80,.12);color:#c33}
+  .stat{font-size:12px;color:var(--text-sub,#777);line-height:1.8}
+  .badge{display:inline-block;font-size:11px;padding:2px 7px;border-radius:10px;background:var(--accent,#409eff);color:#fff;margin-left:6px}
+  #printArea{display:none}
+  @media print{
+    body>*:not(#printArea){display:none !important}
+    #printArea{display:block !important}
+  }
+</style>
+</head>
+<body>
+<div class="zd-app" id="app">
+  <h1>知点 · 题本组卷与重做</h1>
+  <div class="sub">按薄弱点组卷 → 打印纸卷 → 拍照回传 → 确定性判分 → 三次达标</div>
+
+  <div class="zd-card">
+    <div class="zd-row">
+      <label>薄弱点</label>
+      <select id="kpSel"></select>
+      <label>学科</label>
+      <select id="subSel"><option value="">全部</option></select>
+    </div>
+    <div class="zd-row">
+      <label>题数</label>
+      <input id="nInput" type="number" value="5" min="1" max="20" style="width:72px">
+      <button class="btn primary" id="buildBtn">组卷预览</button>
+      <button class="btn" id="printBtn" disabled>打印纸卷</button>
+    </div>
+    <div class="stat" id="paperStat"></div>
+  </div>
+
+  <div class="zd-card" id="paperCard" style="display:none">
+    <div id="paperList"></div>
+  </div>
+
+  <div class="zd-card" id="redoCard" style="display:none">
+    <h3 style="font-size:14px;margin:0 0 8px">重做回传（学生或家长）</h3>
+    <div class="zd-row"><label>题号</label><select id="redoQid"></select></div>
+    <textarea id="answerInput" placeholder="写下关键一步（判分按确定性关键词，不调用AI）"></textarea>
+    <div class="zd-row" style="margin-top:8px">
+      <button class="btn primary" id="submitBtn">提交判分</button>
+      <label style="font-size:11px">或先拍照回传</label>
+      <input type="file" id="photoInput" accept="image/*" style="font-size:12px;max-width:170px">
+    </div>
+    <div id="redoResult"></div>
+  </div>
+
+  <div class="zd-card">
+    <h3 style="font-size:14px;margin:0 0 8px">家长报告（只读）</h3>
+    <div class="stat" id="reportBox"></div>
+    <button class="btn" id="reportBtn" style="margin-top:8px">刷新报告</button>
+  </div>
+</div>
+
+<div id="printArea"></div>
+
+<script src="vendor/data.js"></script>
+<script src="vendor/datasource.js"></script>
+<script src="vendor/quiz.js"></script>
+<script src="vendor/printpaper.js"></script>
+<script src="vendor/redo.js"></script>
+<script src="vendor/seed.js"></script>
+<script src="vendor/sharedstore.js"></script>
+<script>
+(function(){
+  var $ = function(id){return document.getElementById(id);};
+  var DAY = 86400000;
+  if (window.ZD_SHARED_STORE) window.ZD_SHARED_STORE.ensureSeed();
+  var store = window.ZD_SHARED_STORE ? window.ZD_SHARED_STORE.get() : (function(){
+    var m = {};
+    return { getItem:function(k){return m[k]||null;}, setItem:function(k,v){m[k]=v;}, removeItem:function(k){delete m[k];} };
+  })();
+  var src = new ZD_SOURCES.LocalDataSource(store);
+  var redoApi = ZD_REDO.createRedo(src);
+  var currentPaper = null;
+  var sampleQ = {
+    Q1:{id:'Q1',kp:'K1',subject:'MATH',type:'选择',stem:'解方程 x+1=2，求 x 的值',options:['x=1','x=2','x=3','x=0'],answer:'x=1',cause:'计算失误',keyStep:{kw:['x=1']}},
+    Q2:{id:'Q2',kp:'K1',subject:'MATH',type:'选择',stem:'解方程 2x=4，求 x 的值',options:['x=1','x=2','x=4','x=0'],answer:'x=2',cause:'概念不清',keyStep:{kw:['x=2']}},
+    Q3:{id:'Q3',kp:'K1',subject:'MATH',type:'解答',stem:'已知 x+1=2，写出求解的关键一步',answer:'移项得 x=1',cause:'计算失误',keyPoints:[{k:'移项',kw:['移项']},{k:'得x=1',kw:['x=1']}]},
+    Q4:{id:'Q4',kp:'K2',subject:'MATH',type:'选择',stem:'正方形边长3，面积是多少',options:['6','9','12'],answer:'9',cause:'概念不清',keyStep:{kw:['9']}},
+    Q5:{id:'Q5',kp:'K3',subject:'CN',type:'选择',stem:'下列字词书写正确的一项',options:['甲','乙'],answer:'甲',cause:'审题偏差',keyStep:{kw:['甲']}}
+  };
+  var sampleEvents = [
+    {e:'captured',qid:'Q1',kp:'K1',t:Date.now()-6*DAY},
+    {e:'captured',qid:'Q2',kp:'K1',t:Date.now()-5*DAY},
+    {e:'captured',qid:'Q3',kp:'K1',t:Date.now()-4*DAY},
+    {e:'captured',qid:'Q4',kp:'K2',t:Date.now()-3*DAY},
+    {e:'captured',qid:'Q5',kp:'K3',t:Date.now()-2*DAY}
+  ];
+  async function seed(){
+    var qs = await src.getQuestions();
+    if(Object.keys(qs).length===0){
+      for(var id in sampleQ) await src.putQuestion(sampleQ[id]);
+      for(var i=0;i<sampleEvents.length;i++) await src.appendEvent(sampleEvents[i]);
+    }
+  }
+  function fillSelects(){
+    var kps={},subs={};
+    Object.keys(sampleQ).forEach(function(id){kps[sampleQ[id].kp]=1;subs[sampleQ[id].subject]=1;});
+    var k1=$('kpSel'); k1.innerHTML='<option value="">全部薄弱点</option>';
+    Object.keys(kps).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=k;k1.appendChild(o);});
+    var s=$('subSel');
+    Object.keys(subs).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=k;s.appendChild(o);});
+  }
+  async function build(){
+    var qs = await src.getQuestions();
+    var evs = await src.getEvents();
+    currentPaper = ZD_QUIZ.buildPaper(qs,evs,{
+      kp:$('kpSel').value||null, subject:$('subSel').value||null,
+      n:parseInt($('nInput').value||'5',10)
+    });
+    $('paperStat').textContent = '候选 '+currentPaper.poolSize+' 题，选入 '+currentPaper.questions.length+
+      ' 题；同源去重 '+currentPaper.excluded.dup+'，已掌握排除 '+currentPaper.excluded.mastered+'。';
+    $('paperList').innerHTML = currentPaper.questions.map(function(q){
+      return '<div class="qitem"><div class="qstem">'+q.no+'. '+esc(q.stem)+'</div>'+
+        '<div class="qmeta">知识点 '+esc(q.kp)+' · 错因 '+esc(q.cause||'未标')+' · 同错 '+q.wrongDays+' 天</div></div>';
+    }).join('') || '<div class="stat">没有符合条件的题。</div>';
+    $('paperCard').style.display='block';
+    $('redoCard').style.display='block';
+    $('printBtn').disabled = currentPaper.questions.length===0;
+    var rq=$('redoQid'); rq.innerHTML='';
+    currentPaper.questions.forEach(function(q){var o=document.createElement('option');o.value=q.qid;o.textContent=q.no+'. '+q.stem.slice(0,14);rq.appendChild(o);});
+  }
+  function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function doPrint(){
+    var html = ZD_PRINTPAPER.renderPaper(currentPaper,{title:'知点 · 巩固练习卷',stamp:new Date().toISOString().slice(0,10)});
+    $('printArea').innerHTML = html;
+    var w = window.open('','_blank');
+    if(w){w.document.write(html);w.document.close();setTimeout(function(){w.print();},300);}
+    else { $('printArea').style.display='block'; window.print(); }
+  }
+  async function submitRedo(){
+    var qid=$('redoQid').value; var q=sampleQ[qid];
+    var text=$('answerInput').value;
+    var res = await redoApi.submit(q,text,{sourceRole:'child',paperId:null});
+    var v = res.grade.ok?'ok':'no';
+    $('redoResult').innerHTML='<div class="verdict '+v+'">'+esc(res.grade.detail)+
+      (res.masteredNow?' · <b>该知识点连续三次达标</b>':'')+'</div>';
+    await refreshReport();
+  }
+  async function handlePhoto(e){
+    var f=e.target.files&&e.target.files[0]; if(!f)return;
+    var qid=$('redoQid').value;
+    var reader=new FileReader();
+    reader.onload=function(){ redoApi.savePhoto(qid,reader.result,{sourceRole:'child'}).then(function(){
+      $('redoResult').innerHTML='<div class="verdict ok">已拍照回传（照片存本地，仅记溯源事件）</div>';
+    }); };
+    reader.readAsDataURL(f);
+  }
+  async function refreshReport(){
+    var r = await redoApi.parentReport();
+    $('reportBox').innerHTML='本周重做 '+r.weekRedo+' 题，答对 '+r.weekCorrect+' 题'+
+      (r.rate!=null?'，正确率 '+r.rate+'%':'')+'<br>已达标知识点：'+(r.masteredKps.join('、')||'无')+
+      '<br>待巩固：'+(r.pendingKps.slice(0,3).join('、')||'无')+'<br><b>'+esc(r.advice)+'</b>';
+  }
+  $('buildBtn').addEventListener('click',build);
+  $('printBtn').addEventListener('click',doPrint);
+  $('submitBtn').addEventListener('click',submitRedo);
+  $('photoInput').addEventListener('change',handlePhoto);
+  $('reportBtn').addEventListener('click',refreshReport);
+  seed().then(function(){fillSelects();build();refreshReport();});
+})();
+</script>
+</body>
+</html>

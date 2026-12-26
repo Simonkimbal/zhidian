@@ -1,0 +1,47 @@
+<view style="{{themeStyle}}" class="page">
+  <view class="card">
+    <view class="section-title">家长报告 · 只读周报</view>
+    <view class="sub">家长补位录入、只看报告，不实时监看；结论为描述性派生，不做能力定性。</view>
+  </view>
+
+  <view wx:if="{{report}}" class="card">
+    <view class="card-title">本周重做</view>
+    <view class="summary">
+      <view><b>{{report.weekRedo}}</b><text>重做题数</text></view>
+      <view><b>{{report.weekCorrect}}</b><text>答对</text></view>
+      <view><b>{{report.rate == null ? '—' : report.rate + '%'}}</b><text>正确率</text></view>
+    </view>
+    <view class="advice">{{report.advice}}</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">学科录入分布</view>
+    <view wx:for="{{subjectRows}}" wx:key="name" class="row between srow">
+      <text>{{item.name}}</text><text class="muted">录入 {{item.captured}} · 已答对 {{item.solved}}</text>
+    </view>
+    <view wx:if="{{subjectRows.length === 0}}" class="muted">暂无录入数据</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">近 7 天趋势</view>
+    <view wx:for="{{trend}}" wx:key="label" class="trend-row">
+      <text class="tlabel">{{item.label}}</text>
+      <view class="tbar"><view class="tbar-in" style="width:{{item.captured * 20 > 100 ? 100 : item.captured * 20}}%"></view></view>
+      <text class="muted">录 {{item.captured}} · 对 {{item.ok}} · 错 {{item.ng}}</text>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">已巩固知识点</view>
+    <view wx:if="{{masteredNames.length === 0}}" class="muted">连续三次答对的知识点会显示在这里</view>
+    <view wx:for="{{masteredNames}}" wx:key="*this" class="tag">{{item}}</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">待巩固（按练习次数）</view>
+    <view wx:if="{{pendingNames.length === 0}}" class="muted">暂无待巩固知识点</view>
+    <view wx:for="{{pendingNames}}" wx:key="*this" class="tag tag-gray">{{item}}</view>
+  </view>
+
+  <button class="btn btn-primary btn-block" bindtap="goRedo">从一道错题开始重做</button>
+</view>

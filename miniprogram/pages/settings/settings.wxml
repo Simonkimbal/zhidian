@@ -1,0 +1,145 @@
+<view style="{{themeStyle}}" class="page">
+  <!-- 用户信息 -->
+  <view class="card">
+    <view class="card-label">用户信息</view>
+    <view class="field">
+      <view class="field-label">称呼</view>
+      <view class="row gap user-row">
+        <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+          <image wx:if="{{avatarUrl}}" class="avatar" src="{{avatarUrl}}" />
+          <view wx:else class="avatar letter">知</view>
+        </button>
+        <input type="nickname" class="nick-input" placeholder="点击填写称呼" value="{{nicknameDraft}}" bindinput="onNickname" bindblur="saveNickname" disabled="{{nameChanged}}" />
+      </view>
+      <view class="muted">系统代号 {{systemCode}} · 不可修改</view>
+      <view wx:if="{{nameHint}}" class="name-hint">{{nameHint}}</view>
+      <view wx:else class="muted">昵称限改一次{{nameChanged ? '（已用完）' : ''}} · 禁真名 / 学校 / 班级</view>
+    </view>
+    <button wx:if="{{mode !== 'cloud'}}" class="btn btn-primary btn-block" bindtap="login">微信登录（云同步 + 免密钥 AI）</button>
+    <button wx:else class="btn btn-ghost btn-block mt" bindtap="logout">退出登录</button>
+    <view wx:if="{{mode !== 'cloud' && aiReady}}" class="muted">当前已用自带 AI；登录可额外开启云同步。</view>
+    <view wx:if="{{loginError}}" class="error">{{loginError}}</view>
+  </view>
+
+  <!-- 主页与报告（小程序特有入口，合并在用户信息下） -->
+  <view class="card">
+    <view class="row between" bindtap="goProfile">
+      <view><b>个人主页</b><view class="muted">五维雷达 / 徽章墙 / 技能柜</view></view><text class="arrow">›</text>
+    </view>
+    <view class="hr"></view>
+    <view class="row between" bindtap="goParent">
+      <view><b>家长报告</b><view class="muted">只读周报：薄弱点 / 进步 / 沟通建议</view></view><text class="arrow">›</text>
+    </view>
+    <view class="hr"></view>
+    <view class="row between" data-key="hideExactRegion" bindtap="togglePrivacy">
+      <view><b>隐藏精确区域</b><view class="muted">公开榜只显示市 / 省，防熟人重识别</view></view>
+      <view class="switch {{hideExactRegion ? 'on' : ''}}"><view class="knob"></view></view>
+    </view>
+  </view>
+
+  <!-- AI 引擎：登录与引擎解耦，状态只读展示 -->
+  <view class="card" id="aiModeCard">
+    <view class="card-label">AI 引擎</view>
+    <view class="field">
+      <view class="field-label">当前状态</view>
+      <view class="picker">{{engineName}}{{aiReady ? ' · 已就绪' : ' · 未就绪'}}</view>
+    </view>
+    <view class="muted">{{aiStatus}}</view>
+    <!-- AI 技能柜：归入 AI 引擎子目录 -->
+    <view class="ai-subdir">
+      <view class="ai-subdir-head" bindtap="toggleSkills">
+        <view class="as-ic">✦</view>
+        <view class="as-txt"><b>AI 技能柜</b><small>沉淀好用的 AI 工具 / skill，采纳与引用后做对计分</small></view>
+        <view class="as-caret">{{skillsOpen ? '▴' : '▾'}}</view>
+      </view>
+      <view wx:if="{{skillsOpen}}" class="ai-subdir-body">
+        <view class="row between" bindtap="goSkills">
+          <view><b>打开技能柜</b><view class="muted">提交技能卡 / 采纳 / 引用后独立做对计分</view></view><text class="arrow">›</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 自带 AI 平台：无需 WorkBuddy 登录；密钥只存本机，不进云端同步 -->
+  <view class="card">
+    <view class="card-label">自带 AI 平台（API Key）</view>
+    <view class="muted">用你自己的 DeepSeek / 豆包 / 千问账号：拍题切图后把图片与提示词发给该平台，结果回填错题本。无需 WorkBuddy 登录，配置只存本机。</view>
+    <view class="muted">注意：小程序只能请求后台已配置的合法域名。自定义地址需先在小程序后台登记，否则会报域名错误；预设平台可直接用。</view>
+    <view class="field">
+      <view class="field-label">平台预设</view>
+      <picker mode="selector" range="{{aiPresets}}" value="{{aiPresetIndex}}" bindchange="onAiPreset">
+        <view class="picker">{{aiPresets[aiPresetIndex]}}</view>
+      </picker>
+    </view>
+    <view class="field"><input class="input" placeholder="API 地址（Base URL）" value="{{customBase}}" bindinput="onCustomBase" /></view>
+    <view class="field"><input class="input" password placeholder="API Key（已配置时留空即可）" value="{{customKey}}" bindinput="onCustomKey" /></view>
+    <view class="field"><input class="input" placeholder="文本模型" value="{{customModel}}" bindinput="onCustomModel" /></view>
+    <view class="field"><input class="input" placeholder="多模态模型（识图，可留空）" value="{{customVision}}" bindinput="onCustomVision" /></view>
+    <view class="btn-row">
+      <button class="btn btn-primary" bindtap="saveCustomAi">保存并启用</button>
+      <button class="btn btn-ghost" bindtap="testCustomAi">测试连接</button>
+    </view>
+    <view class="btn-row mt">
+      <button class="btn btn-ghost" bindtap="clearCustomAi">清除配置</button>
+    </view>
+    <view class="muted">{{customAiStatus}}</view>
+  </view>
+
+  <!-- 界面风格 -->
+  <view class="card">
+    <view class="card-label">界面风格</view>
+    <view class="field">
+      <view class="field-label">明暗模式</view>
+      <picker mode="selector" range="{{modeNames}}" value="{{modeIndex}}" bindchange="onMode">
+        <view class="picker">{{modeNames[modeIndex]}}</view>
+      </picker>
+    </view>
+    <view class="muted">选一种风格，整套配色与细节立即切换。每种风格仍可单独切换明暗。</view>
+    <view class="skin-grid">
+      <view wx:for="{{skins}}" wx:key="key" class="skin-opt" data-skin="{{item.key}}" bindtap="setSkin">
+        <view class="skin-swatch">
+          <view wx:for="{{item.swatch}}" wx:for-item="c" wx:key="*this" style="background:{{c}}"></view>
+        </view>
+        <view class="skin-name">{{item.name}}</view>
+        <view class="skin-sub">{{item.sub}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 无障碍 -->
+  <view class="card">
+    <view class="card-label">无障碍</view>
+    <view class="field">
+      <view class="field-label">动态效果</view>
+      <picker mode="selector" range="{{motionNames}}" value="{{motionIndex}}" bindchange="onMotion">
+        <view class="picker">{{motionNames[motionIndex]}}</view>
+      </picker>
+    </view>
+    <view class="muted">减少动效会关掉页面切换与按钮过渡；增强对比度只调整颜色，不改变字号与布局。</view>
+  </view>
+
+  <!-- 学习搭子 · 演示数据 -->
+  <view class="card">
+    <view class="card-label">学习搭子 · 演示数据</view>
+    <view class="muted">通讯录、任务大厅、榜单与技能柜为前端演示数据，存于本机。</view>
+    <button class="btn btn-ghost btn-block mt" bindtap="resetDemo">重置为演示数据</button>
+  </view>
+
+  <!-- 数据备份 -->
+  <view class="card">
+    <view class="card-label">数据备份</view>
+    <view class="btn-stack">
+      <button class="btn btn-ghost btn-block" bindtap="exportData">导出 JSON 备份</button>
+      <button class="btn btn-ghost btn-block" bindtap="exportDiag">导出诊断信息（不含题目内容）</button>
+      <button class="btn btn-ghost btn-block" bindtap="importData">导入 JSON 备份</button>
+    </view>
+    <view class="muted tip">网页版与小程序当前使用各自的数据环境；可用备份文件迁移。</view>
+  </view>
+
+  <!-- 危险操作 -->
+  <view class="card">
+    <view class="card-label">危险操作</view>
+    <button class="btn btn-danger btn-block" bindtap="resetData">清空为空白起点</button>
+    <view class="muted tip">清空学习痕迹，保留称呼与设置；操作前会先自动下载一份备份。</view>
+  </view>
+</view>

@@ -1,0 +1,11 @@
+.summary { display: flex; }
+.summary > view { flex: 1; text-align: center; }
+.summary b { display: block; font-size: 38rpx; color: #1f4e79; }
+.summary text { font-size: 22rpx; color: #7b8794; }
+.advice { margin-top: 20rpx; background: #eaf2ff; color: #1f4e79; font-size: 24rpx; border-radius: 12rpx; padding: 18rpx; line-height: 1.6; }
+.srow { padding: 12rpx 0; border-bottom: 1rpx solid #edf0f3; font-size: 26rpx; }
+.trend-row { display: flex; align-items: center; gap: 12rpx; padding: 8rpx 0; }
+.tlabel { width: 80rpx; font-size: 22rpx; color: #52606d; }
+.tbar { flex: 1; height: 16rpx; background: #edf0f3; border-radius: 999rpx; overflow: hidden; }
+.tbar-in { height: 100%; background: #1f4e79; border-radius: 999rpx; }
+.trend-row .muted { width: 170rpx; text-align: right; font-size: 20rpx; }

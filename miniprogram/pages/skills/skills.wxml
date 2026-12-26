@@ -1,0 +1,60 @@
+<view style="{{themeStyle}}" class="page">
+  <view class="tabs">
+    <view class="tab {{tab === 'builtin' ? 'on' : ''}}" data-tab="builtin" bindtap="setTab">内置技能</view>
+    <view class="tab {{tab === 'cabinet' ? 'on' : ''}}" data-tab="cabinet" bindtap="setTab">我的技能柜</view>
+    <view class="tab {{tab === 'submit' ? 'on' : ''}}" data-tab="submit" bindtap="setTab">提交技能卡</view>
+  </view>
+
+  <!-- 内置技能开关 -->
+  <view wx:if="{{tab === 'builtin'}}" class="card">
+    <view class="section-title">内置 AI 技能开关</view>
+    <view class="sub">在系统设置 › AI 模式下进入；开关会同步到当前用户配置</view>
+    <view wx:for="{{list}}" wx:key="key" class="skill" data-key="{{item.key}}" bindtap="toggle">
+      <view class="row between">
+        <view><b>{{item.name}}</b><view class="muted">{{item.desc}}</view></view>
+        <view class="switch {{item.on ? 'on' : ''}}"><view class="knob"></view></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 技能柜 -->
+  <view wx:if="{{tab === 'cabinet'}}">
+    <view class="card">
+      <view class="section-title">我的技能柜（{{cabinet.count}}）</view>
+      <view class="sub">把用得好的 AI 工具 / 提示词 / 自蒸馏 skill 沉淀成卡片 · 总分 {{cabinet.total}}</view>
+      <view class="sub tip">计分：提交 1 分 &lt; 被采纳且有用 3 分 &lt; 引用后独立做对 5 分。单纯调用不计分。</view>
+    </view>
+    <view wx:if="{{cabinet.list.length === 0}}" class="card muted">还没有技能卡，去"提交技能卡"添加一张</view>
+    <view wx:for="{{cabinet.list}}" wx:key="id" class="card skill-card" data-id="{{item.id}}" bindtap="openSkill">
+      <view class="row between"><b>{{item.name}}</b><text class="tag">{{item.type}}</text></view>
+      <view class="muted">{{item.scene}} · {{item.usage}}</view>
+      <view class="row between score-line">
+        <text class="muted">被采纳 {{item.adopt_count || 0}} · 被调用 {{item.call_count || 0}} · 好评 {{item.computed.usefulRate}}%</text>
+        <text class="score">{{item.computed.score}} 分</text>
+      </view>
+      <button class="offline-btn" data-id="{{item.id}}" catchtap="markOffline">标记待更新</button>
+    </view>
+  </view>
+
+  <!-- 提交技能卡 -->
+  <view wx:if="{{tab === 'submit'}}" class="card">
+    <view class="section-title">提交技能卡</view>
+    <view class="sub">未标注来源 / 营销广告 / 重复相似卡不予收录；自蒸馏 skill 需填写依赖</view>
+    <view class="hr"></view>
+    <input class="input" placeholder="技能名称 *" value="{{form.name}}" data-key="name" bindinput="onField" />
+    <picker mode="selector" range="{{types}}" value="{{typeIndex}}" bindchange="onType">
+      <view class="picker">类型：{{form.type}}</view>
+    </picker>
+    <input class="input" placeholder="适用场景（学段 / 学科 / 任务）*" value="{{form.scene}}" data-key="scene" bindinput="onField" />
+    <textarea class="textarea" placeholder="使用说明：怎么调用、输入什么、得到什么 *" value="{{form.usage}}" data-key="usage" bindinput="onField" />
+    <textarea class="textarea" placeholder="效果分析：有效率、适用边界、失败案例" value="{{form.effect}}" data-key="effect" bindinput="onField" />
+    <input class="input" placeholder="推荐语（一句话）" value="{{form.recommend}}" data-key="recommend" bindinput="onField" />
+    <input class="input" placeholder="引用方式 / 依赖（自蒸馏 skill 必填）" value="{{form.ref}}" data-key="ref" bindinput="onField" />
+    <view class="check-row" bindtap="toggleSource">
+      <view class="checkbox {{form.source_declared ? 'checked' : ''}}">{{form.source_declared ? '✓' : ''}}</view>
+      <text>已标注来源 / 确认有权分享</text>
+    </view>
+    <button class="btn btn-primary btn-block" bindtap="submitSkill">提交并审核</button>
+    <view wx:if="{{submitMsg}}" class="message">{{submitMsg}}</view>
+  </view>
+</view>

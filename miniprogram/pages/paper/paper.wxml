@@ -1,0 +1,71 @@
+<view style="{{themeStyle}}" class="page">
+  <view class="card">
+    <view class="card-label">组卷打印</view>
+    <view class="sub">逐层选择学年、学科、知识点，再设定各题型数量</view>
+
+    <!-- 置顶逐层展开：学年 → 学科 → 知识点（对齐网页版 cascade） -->
+    <view class="cascade-group">
+      <view class="cascade-head" data-cascade="grade" bindtap="toggleCascade">
+        <text class="ch-label">学年</text><text class="ch-val">{{gradeNames[gradeIndex]}}</text><text class="ch-caret">{{openCascade === 'grade' ? '▴' : '▾'}}</text>
+      </view>
+      <view wx:if="{{openCascade === 'grade'}}" class="cascade-body">
+        <view wx:for="{{gradeNames}}" wx:key="*this" class="cascade-opt {{gradeIndex === index ? 'on' : ''}}" data-index="{{index}}" bindtap="pickGrade">{{item}}</view>
+      </view>
+    </view>
+    <view class="cascade-group">
+      <view class="cascade-head" data-cascade="subject" bindtap="toggleCascade">
+        <text class="ch-label">学科</text><text class="ch-val">{{subjectNames[subjectIndex]}}</text><text class="ch-caret">{{openCascade === 'subject' ? '▴' : '▾'}}</text>
+      </view>
+      <view wx:if="{{openCascade === 'subject'}}" class="cascade-body">
+        <view wx:for="{{subjectNames}}" wx:key="*this" class="cascade-opt {{subjectIndex === index ? 'on' : ''}}" data-index="{{index}}" bindtap="pickSubject">{{item}}</view>
+      </view>
+    </view>
+    <view class="cascade-group">
+      <view class="cascade-head" data-cascade="kp" bindtap="toggleCascade">
+        <text class="ch-label">知识点</text><text class="ch-val">{{kpNames[kpIndex]}}</text><text class="ch-caret">{{openCascade === 'kp' ? '▴' : '▾'}}</text>
+      </view>
+      <view wx:if="{{openCascade === 'kp'}}" class="cascade-body kp-body">
+        <view wx:for="{{kpNames}}" wx:key="*this" class="cascade-opt {{kpIndex === index ? 'on' : ''}}" data-index="{{index}}" bindtap="pickKp">{{item}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-label">题型与题量</view>
+    <view class="paper-type-rows">
+      <view wx:for="{{types}}" wx:key="key" class="type-row">
+        <text class="tr-name">{{item.name}}</text>
+        <view class="tr-stepper">
+          <view class="step-btn {{item.count === 0 ? 'disabled' : ''}}" data-index="{{index}}" data-d="-1" bindtap="step">−</view>
+          <text class="step-val">{{item.count}}</text>
+          <view class="step-btn" data-index="{{index}}" data-d="1" bindtap="step">＋</view>
+        </view>
+      </view>
+    </view>
+    <button class="btn btn-primary btn-block" bindtap="build">开始组卷</button>
+    <view class="muted stat-line">{{paperStat}}</view>
+  </view>
+
+  <view wx:if="{{paper}}" class="card result">
+    <view class="card-label">生成的试卷文件</view>
+    <view class="file-row">
+      <view class="file-icon"><text>A4</text><small>HTML</small></view>
+      <view class="file-meta">
+        <b>{{fileName}}</b>
+        <view class="muted">{{paper.meta}}</view>
+      </view>
+    </view>
+    <view class="preview">
+      <view class="paper-title">{{paper.title}}</view>
+      <view wx:for="{{paper.sections}}" wx:key="name">
+        <view class="paper-h">{{item.name}}</view>
+        <view wx:for="{{item.items}}" wx:key="no" class="paper-q">{{item.no}}. {{item.stem}}</view>
+      </view>
+    </view>
+    <view class="btn-row">
+      <button class="btn btn-ghost" bindtap="saveFile">保存</button>
+      <button class="btn btn-ghost" bindtap="shareFile">转发</button>
+      <button class="btn btn-primary" bindtap="printPaper">打印</button>
+    </view>
+  </view>
+</view>

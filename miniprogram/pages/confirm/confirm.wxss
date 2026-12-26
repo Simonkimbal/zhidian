@@ -1,0 +1,8 @@
+.q-list { margin-top: 16rpx; }
+.q-item { display: flex; align-items: center; padding: 18rpx; border-radius: 14rpx; background: #f7f9fb; margin-bottom: 12rpx; }
+.q-item.sel { background: #eaf2ff; }
+.q-no { width: 44rpx; height: 44rpx; border-radius: 50%; background: #1f4e79; color: #fff; text-align: center; line-height: 44rpx; font-size: 24rpx; margin-right: 16rpx; }
+.q-stem { flex: 1; font-size: 26rpx; }
+.picker { background: #f7f9fb; border-radius: 14rpx; padding: 18rpx 20rpx; font-size: 26rpx; margin: 12rpx 0; }
+.btn-row { display: flex; gap: 20rpx; }
+.btn-row .btn { flex: 1; }

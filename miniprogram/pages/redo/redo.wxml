@@ -1,0 +1,46 @@
+<view style="{{themeStyle}}" class="page" wx:if="{{detail}}">
+  <view class="card">
+    <view class="section-title">纸质卷重做 · 回收判分</view>
+    <view class="sub">写完纸质卷后，拍回作答照片，输入你的解答，用关键步骤确定性判分（不交给 AI）。连续三次答对才算"已巩固"。</view>
+    <view class="hr"></view>
+    <view class="row between"><text class="tag">{{detail.kpLabel}}</text><text class="muted">{{detail.subjectLabel}}</text></view>
+    <view class="stem">{{detail.q.stem}}</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">① 拍照回传作答（学生或家长）</view>
+    <button class="btn btn-ghost btn-block" bindtap="choosePhoto">{{photoPath ? '重新拍照' : '拍照 / 从相册选择'}}</button>
+    <image wx:if="{{photoPath}}" class="redo-photo" src="{{photoPath}}" mode="widthFix" bindtap="previewPhoto" />
+  </view>
+
+  <view class="card">
+    <view class="card-title">② 输入你的解答文字</view>
+    <textarea class="textarea" placeholder="写下关键步骤，系统会按关键词判定（不会编造你的作答）" value="{{answerText}}" bindinput="onAnswerInput" />
+    <button class="btn btn-primary btn-block" loading="{{submitting}}" bindtap="submit">提交判分</button>
+  </view>
+
+  <view wx:if="{{grade}}" class="card result">
+    <view class="card-title">判分结果</view>
+    <view class="row between">
+      <b>{{grade.ok ? '✓ 答对' : '✗ 未写到关键一步'}}</b>
+      <text class="tag">{{grade.ok ? '计入连续达标' : '连击清零'}}</text>
+    </view>
+    <view class="muted">{{grade.detail}} · 命中关键词 {{grade.hits.length}} 个</view>
+    <view wx:if="{{masteredNow}}" class="mastery-badge">✦ 连续三次达标 · 该知识点已巩固</view>
+    <view wx:if="{{grade.noRubric}}" class="muted tip">该题暂无判分关键词，仅记录作答，不判定对错。</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">重做记录 · 连续达标 {{streak}} / 3</view>
+    <view wx:if="{{history.length === 0}}" class="muted">还没有重做记录</view>
+    <view wx:for="{{history}}" wx:key="t" class="h-row">
+      <text class="{{item.ok ? 'ok-mark' : 'ng-mark'}}">{{item.ok ? '✓' : '✗'}}</text>
+      <view class="muted ellipsis">{{item.text || '（无文字）'}}</view>
+    </view>
+  </view>
+
+  <view class="btn-row">
+    <button class="btn btn-ghost" bindtap="askAI">需要讲题</button>
+    <button class="btn btn-ghost" bindtap="goParent">家长报告</button>
+  </view>
+</view>

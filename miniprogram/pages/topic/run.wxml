@@ -1,0 +1,15 @@
+<view style="{{themeStyle}}" class="page" wx:if="{{current}}">
+  <view class="card">
+    <view class="sub">{{progress}}</view>
+    <view class="stem">{{current.stem}}</view>
+    <view wx:if="{{current.type === '多选'}}" class="notice">多选题，可点选多个选项</view>
+    <view wx:for="{{current.options}}" wx:key="*this" class="opt {{pickedMap[index] ? 'picked' : ''}}" data-index="{{index}}" bindtap="pick">
+      {{item}}
+    </view>
+  </view>
+
+  <view wx:if="{{verdict}}" class="verdict {{submitted && session.results[session.idx].ok ? 'ok' : 'ng'}}">{{verdict}}</view>
+
+  <button wx:if="{{!submitted}}" class="btn btn-primary btn-block" loading="{{loading}}" bindtap="submit">提交答案</button>
+  <button wx:else class="btn btn-ghost btn-block" bindtap="next">{{session.idx + 1 >= session.qs.length ? '看测评结果' : '下一题'}}</button>
+</view>

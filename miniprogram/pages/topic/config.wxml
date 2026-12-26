@@ -1,0 +1,27 @@
+<view style="{{themeStyle}}" class="page">
+  <view class="card">
+    <view class="section-title">专题自测</view>
+    <view class="sub">按学年段、学科、知识点和题型组一套题</view>
+    <picker mode="selector" range="{{gradeNames}}" value="{{gradeIndex}}" bindchange="onGrade">
+      <view class="picker">学年段：{{gradeNames[gradeIndex]}}</view>
+    </picker>
+    <picker mode="selector" range="{{subjectNames}}" value="{{subjectIndex}}" bindchange="onSubject">
+      <view class="picker">学科：{{subjectNames[subjectIndex]}}</view>
+    </picker>
+    <picker mode="selector" range="{{kpNames}}" value="{{kpIndex}}" bindchange="onKp">
+      <view class="picker">知识点：{{kpNames[kpIndex]}}</view>
+    </picker>
+    <picker mode="selector" range="{{countNames}}" value="{{countIndex}}" bindchange="onCount">
+      <view class="picker">题量：{{countNames[countIndex]}}</view>
+    </picker>
+  </view>
+
+  <view class="card">
+    <view class="card-title">题型</view>
+    <view wx:for="{{types}}" wx:key="id" class="type-row {{item.on ? 'on' : ''}}" data-index="{{index}}" bindtap="toggleType">
+      <text>{{item.name}}</text><text>{{item.on ? '✓' : ''}}</text>
+    </view>
+  </view>
+
+  <button class="btn btn-primary btn-block" bindtap="start">开始自测</button>
+</view>

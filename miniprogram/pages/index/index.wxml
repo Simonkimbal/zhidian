@@ -1,0 +1,42 @@
+<view style="{{themeStyle}}" class="page">
+  <view class="hero">
+    <text class="eyebrow">知点 · 微信错题卡 demo</text>
+    <text class="title">把一道错题，发给学习搭子</text>
+    <text class="subtitle">好友由微信帮你选，知点只负责生成卡片</text>
+  </view>
+
+  <view class="section">
+    <text class="section-title">1. 选择要分享的错题</text>
+    <view class="question-list">
+      <view wx:for="{{questions}}" wx:key="id" class="question-row {{selectedId === item.id ? 'selected' : ''}}" data-id="{{item.id}}" bindtap="onSelect">
+        <view class="question-meta">
+          <text class="tag">{{item.grade}} · {{item.subject}} · {{item.type}}</text>
+          <text class="kp">{{item.kp}}</text>
+          <text class="stem">{{item.stem}}</text>
+        </view>
+        <text class="check">{{selectedId === item.id ? '✓' : ''}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <text class="section-title">2. 预览并转发卡片</text>
+    <view class="card-preview">
+      <image wx:if="{{shareImage}}" class="card-image" src="{{shareImage}}" mode="widthFix" />
+      <view wx:elif="{{cardError}}" class="card-fallback">
+        <text>卡片生成失败，请重新选择题目。</text>
+      </view>
+      <view wx:else class="card-fallback">
+        <text>正在生成题卡…</text>
+      </view>
+    </view>
+    <button class="share-button" open-type="share" disabled="{{!cardReady}}">转发给微信好友 / 群</button>
+    <text class="hint">点击后会打开微信自带的好友选择面板，知点不会读取好友列表。</text>
+  </view>
+
+  <view class="footer">
+    <text>本地演示：题目、分享记录和账号只存在本机缓存，正式版需接云端。</text>
+  </view>
+
+  <canvas type="2d" id="shareCanvas" class="hidden-canvas"></canvas>
+</view>

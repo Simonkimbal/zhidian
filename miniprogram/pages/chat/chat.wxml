@@ -1,0 +1,48 @@
+<view class="chat-page" style="{{themeStyle}}">
+  <scroll-view class="messages" scroll-y="true" scroll-into-view="{{scrollToMsg}}" scroll-with-animation="true">
+    <view wx:if="{{messages.length === 0}}" class="empty muted">还没有消息，发一道错题给搭子吧</view>
+    <view wx:for="{{messages}}" wx:key="id" wx:for-index="idx" class="msg {{item.from === 'me' ? 'mine' : ''}}" id="msg-{{item.id}}">
+      <view wx:if="{{item.type === 'text'}}" class="bubble">{{item.text}}</view>
+      <image wx:elif="{{item.type === 'image'}}" class="msg-image" src="{{item.image}}" mode="widthFix" />
+      <view wx:elif="{{item.type === 'voice'}}" class="bubble voice-bubble">🔊 {{item.text}}（{{item.duration}}s）</view>
+      <view wx:elif="{{item.type === 'file'}}" class="bubble file-bubble" data-index="{{idx}}" bindtap="openFile">📎 {{item.fileName}}</view>
+      <view wx:elif="{{item.type === 'wrongcard'}}" class="card-bubble" data-id="{{item.qid}}" bindtap="openCard">
+        <view class="card-head">错题卡 · {{item.kp}}</view>
+        <view class="card-stem">{{item.stem}}</view>
+        <view class="muted">错因：{{item.cause}} · 点开查看</view>
+      </view>
+      <view class="time">{{item.timeText}}</view>
+    </view>
+  </scroll-view>
+
+  <!-- 微信式输入栏：麦克风 | 输入框 | 加号 | 发送 -->
+  <view class="composer">
+    <view class="composer-main">
+      <view class="mic-btn" bindtap="toggleInputMode">
+        <text wx:if="{{inputMode === 'text'}}">🎤</text>
+        <text wx:else>⌨️</text>
+      </view>
+      <input wx:if="{{inputMode === 'text'}}" class="composer-input" placeholder="发消息给{{peerName}}" value="{{input}}" bindinput="onInput" confirm-type="send" bindconfirm="sendText" />
+      <button wx:else class="voice-btn {{recording ? 'recording' : ''}}" bindtouchstart="onVoiceStart" bindtouchend="onVoiceEnd">按住 说话</button>
+      <view class="plus-btn" bindtap="togglePlus">＋</view>
+      <button class="send-btn" bindtap="sendText">发送</button>
+    </view>
+
+    <view wx:if="{{showPlus}}" class="plus-panel">
+      <view class="plus-item" bindtap="plusImage"><view class="plus-ic">▧</view><text>图片</text></view>
+      <view class="plus-item" bindtap="plusFile"><view class="plus-ic">📎</view><text>文件</text></view>
+      <view class="plus-item" bindtap="plusWrongcard"><view class="plus-ic">▤</view><text>错题卡</text></view>
+      <view class="plus-item" bindtap="sendVoice"><view class="plus-ic">🎤</view><text>语音</text></view>
+    </view>
+  </view>
+</view>
+
+<view wx:if="{{showPick}}" class="mask" bindtap="closePick">
+  <view class="sheet" catchtap="noop">
+    <view class="row between sheet-head"><b>选择要发送的错题</b><text bindtap="closePick">关闭</text></view>
+    <view wx:for="{{pickList}}" wx:key="qid" class="pick-item" data-index="{{index}}" bindtap="sendCard">
+      <text class="tag">{{item.kp}}</text>
+      <view class="pick-stem">{{item.stem}}</view>
+    </view>
+  </view>
+</view>

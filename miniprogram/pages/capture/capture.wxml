@@ -1,0 +1,211 @@
+<view style="{{themeStyle}}" class="page workbench">
+  <!-- ① 入口：拍照 / 相册 / 手动录入 -->
+  <block wx:if="{{stage === 'entry'}}">
+    <view class="card">
+      <view class="section-title">拍下错题</view>
+      <view class="sub">拍整道题，尽量包含题号、题干和选项；拍完在浮层里裁剪、旋转、放大核对</view>
+      <view class="btn-row">
+        <button class="btn btn-primary" bindtap="takePhoto">拍照</button>
+        <button class="btn btn-ghost" bindtap="chooseAlbum">相册导入</button>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">手动录入</view>
+      <view class="sub">没有照片时，直接输入题干</view>
+      <textarea class="textarea" placeholder="粘贴或输入题干" bindinput="onStemInput" value="{{manualStem}}" />
+      <button class="btn btn-ghost btn-block" bindtap="useManual">下一步：确认信息</button>
+    </view>
+  </block>
+
+  <!-- ② 切图浮层：悬浮在界面之上的单独操作空间，与网页版 view-crop 同构 -->
+  <view wx:if="{{stage === 'gate'}}" class="overlay">
+    <view class="overlay-head">
+      <view class="overlay-title">切出要识别的这道题</view>
+      <view class="overlay-close" bindtap="closeGate">×</view>
+    </view>
+    <scroll-view scroll-y class="overlay-scroll">
+      <view class="card">
+        <view id="cropStage" class="crop-stage" style="height:{{imgH}}rpx" catchtouchmove="noop" bindtap="onTapStage">
+          <image src="{{src}}" class="crop-source" mode="widthFix" catchtap="zoomImage" />
+          <view class="crop-band" style="top:{{y0}}%;height:{{y1 - y0}}%"></view>
+          <view class="crop-line top-line" style="top:{{y0}}%" data-line="top"
+            catchtouchstart="onLineStart" catchtouchmove="onLineMove" catchtouchend="onLineEnd">
+            <view class="crop-grip"></view>
+          </view>
+          <view class="crop-line bottom-line" style="bottom:{{y1Bottom}}%" data-line="bottom"
+            catchtouchstart="onLineStart" catchtouchmove="onLineMove" catchtouchend="onLineEnd">
+            <view class="crop-grip"></view>
+          </view>
+          <view class="rot-float left" catchtap="rotateLeft">↺</view>
+          <view class="rot-float right" catchtap="rotateRight">↻</view>
+        </view>
+        <view class="crop-tools">
+          <text class="link" bindtap="resetRange">恢复整页</text>
+          <text class="crop-hint">上下拖动两条线，只框住这一道题；点图看大图，两侧图标转正</text>
+        </view>
+      </view>
+
+      <view class="card">
+        <view class="card-label">这一道题（将送 AI 识别）</view>
+        <image wx:if="{{preview}}" src="{{preview}}" class="crop-preview" mode="widthFix" bindtap="zoomPreview" />
+        <view class="muted">点图可放大缩小核对；此步只在本地切图，不调用 AI</view>
+      </view>
+    </scroll-view>
+    <view class="overlay-foot">
+      <button class="btn btn-primary btn-block" loading="{{busy}}" bindtap="recognize">识别这一道</button>
+      <view class="btn-row mt">
+        <button class="btn btn-ghost" bindtap="retake">重新拍一张</button>
+        <button class="btn btn-ghost" bindtap="album">相册换一张</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- ③ 识别中：同一工作台内的 scan 阶段 -->
+  <view wx:if="{{stage === 'scan'}}" class="overlay">
+    <view class="overlay-head">
+      <view class="overlay-title">正在识别</view>
+      <view class="overlay-close" bindtap="skip">×</view>
+    </view>
+    <scroll-view scroll-y class="overlay-scroll">
+      <view class="card scan-card">
+        <view class="scan-thumb"><image src="{{figure}}" class="scan-img" /><view class="scan-line"></view></view>
+        <view class="center scan-hint">{{scanHint}}</view>
+        <view class="link center" bindtap="recrop">取消识别，重新切题图</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- ④ 多题选题：仅裁切内容识别出 >1 题时进入，按题号逐条确认录入（网页版 pick 视图同构） -->
+  <view wx:if="{{stage === 'pick'}}" class="overlay">
+    <view class="overlay-head">
+      <view class="overlay-title">{{pickTitle}}</view>
+      <view class="overlay-close" bindtap="skip">×</view>
+    </view>
+    <scroll-view scroll-y class="overlay-scroll">
+      <view class="card">
+        <view class="sub">题号 + 题干前 10 字，方便对照你框选的题面逐条确认。选中后按图片顺序一道一道配错因和知识点。</view>
+        <view class="pick-list">
+          <view wx:for="{{pickList}}" wx:key="index" class="pick-item {{item.selected ? 'sel' : ''}}" data-index="{{item.index}}" bindtap="togglePick">
+            <text class="pick-no">{{item.no}}</text>
+            <text class="pick-stem">{{item.preview}}</text>
+            <text class="pick-check">{{item.selected ? '✓' : ''}}</text>
+          </view>
+        </view>
+        <view class="link" bindtap="pickAll">{{pickCount === pickList.length ? '取消全选' : '全选'}}</view>
+      </view>
+    </scroll-view>
+    <view class="overlay-foot">
+      <button class="btn btn-primary btn-block" bindtap="confirmPicks">确认选择（已选 {{pickCount}}）</button>
+      <button class="btn btn-ghost btn-block mt" bindtap="recrop">重新切题图</button>
+    </view>
+  </view>
+
+  <!-- ④b 失败卡：明确原因 + 多个出口（网页版 scanFail 同构） -->
+  <view wx:if="{{stage === 'fail'}}" class="overlay">
+    <view class="overlay-head">
+      <view class="overlay-title">{{fail.title}}</view>
+      <view class="overlay-close" bindtap="skip">×</view>
+    </view>
+    <scroll-view scroll-y class="overlay-scroll">
+      <view class="card scan-fail">
+        <view class="error-text">{{fail.text}}</view>
+        <view wx:if="{{fail.raw}}" class="fail-raw-title">原始错误信息</view>
+        <view wx:if="{{fail.raw}}" class="muted">{{fail.raw}}</view>
+        <button wx:if="{{fail.kind === 'needLogin'}}" class="btn btn-primary btn-block" bindtap="goLogin">去登录 WorkBuddy</button>
+        <button wx:if="{{fail.kind === 'customAuth' || fail.kind === 'customDomain'}}" class="btn btn-primary btn-block" bindtap="goSettings">去设置检查自带 AI</button>
+        <button class="btn btn-primary btn-block" bindtap="retry">重试本题</button>
+        <button class="btn btn-ghost btn-block" bindtap="recrop">重新切题图</button>
+        <button class="btn btn-ghost btn-block" bindtap="retake">重拍这张</button>
+        <button class="btn btn-ghost btn-block" bindtap="album">从相册换一张</button>
+        <button class="btn btn-ghost btn-block" bindtap="skip">跳过，返回</button>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- ⑤ 结果：回到同一功能页面，题面原卷大图在上、文字版题干在下（网页版 resFigure 在前的定论），
+       便于用户对照原图逐字核对；圈画在录入后详情里叠到题干上。 -->
+  <view wx:if="{{stage === 'result'}}" class="overlay">
+    <view class="overlay-head">
+      <view class="overlay-title">识别结果 · 请对照原图核对</view>
+      <view class="overlay-close" bindtap="skip">×</view>
+    </view>
+    <scroll-view scroll-y class="overlay-scroll">
+      <view class="card">
+        <view class="card-label">题面原卷 · 裁切的这一道题（点图可放大缩小）</view>
+        <image src="{{figure}}" class="result-figure-img" mode="widthFix" bindtap="zoomFigure" />
+        <view wx:if="{{src}}" class="link" bindtap="zoomFull">看整页原卷</view>
+        <view class="muted">题干中的图形、数值以这张原卷图为准；核对无误后再录入错题本。</view>
+      </view>
+
+      <view class="card">
+        <view class="card-label">文字版 · AI 识别的题干（请逐字核对）</view>
+        <view class="q-stem">{{q.stem}}</view>
+        <view wx:for="{{q.options}}" wx:key="*this" class="q-option">{{item}}</view>
+      </view>
+
+      <view class="card">
+        <view class="card-label label-with-action">
+          <text>答案</text>
+          <text class="label-action" bindtap="refreshAnswer">{{answerRefreshing ? '刷新中…' : '刷新答案'}}</text>
+        </view>
+        <view class="q-answer">{{q.answer || '（识别阶段不填答案，以下为求解结果，请以题面为准核对）'}}</view>
+        <view wx:if="{{answerEngine}}" class="muted">由 {{answerEngine}} 生成</view>
+        <view wx:if="{{answerHint}}" class="muted answer-hint">{{answerHint}}</view>
+        <view wx:if="{{q.turn}}" class="q-turn">关键一步：{{q.turn}}</view>
+        <view class="link" bindtap="toggleAnalysis">{{analysisOpen ? '收起完整解析' : '展开完整解析'}}</view>
+        <view wx:if="{{analysisOpen}}" class="q-analysis">{{q.analysis || '暂无解析'}}</view>
+      </view>
+
+      <view wx:if="{{batchMode}}" class="batch-progress">正在逐条录入第 {{batchDone + 1}} / {{batchTotal}} 题</view>
+
+      <view class="card">
+        <view class="card-label">知识点（学科跟随识别结果，选一个）</view>
+        <picker mode="selector" range="{{subjectNames}}" value="{{subjectIndex}}" bindchange="onSubject">
+          <view class="picker">学科：{{subjectNames[subjectIndex]}}</view>
+        </picker>
+        <view class="kp-selected">已选：{{kpLabel || '未选择'}}</view>
+        <view class="kp-tree">
+          <view wx:for="{{kpFlat}}" wx:key="id" class="kp-row {{item.unitHeader ? 'unit' : ''}} {{item.selected ? 'sel' : ''}} {{item.custom ? 'custom' : ''}}"
+            style="padding-left:{{item.pad}}rpx" data-id="{{item.id}}"
+            bindtap="{{item.unitHeader ? 'noop' : 'onKpNode'}}">
+            <text class="kp-name {{item.leaf ? 'leaf' : ''}}">{{item.prefix}}{{item.name}}</text>
+            <view wx:if="{{item.hasKids && !item.unitHeader}}" class="kp-toggle" data-id="{{item.id}}" catchtap="onKpNode">{{item.expanded ? '▾' : '▸'}}</view>
+            <view wx:if="{{!item.unitHeader}}" class="kp-add" data-id="{{item.id}}" catchtap="openKpCreate">＋</view>
+          </view>
+        </view>
+        <view wx:if="{{showKpCreate}}" class="custom-box">
+          <input class="input" placeholder="新知识点名称" maxlength="24" value="{{kpCreateName}}" bindinput="onKpCreateName" />
+          <view class="btn-row">
+            <button class="btn btn-ghost" bindtap="cancelKpCreate">收起</button>
+            <button class="btn btn-primary" bindtap="confirmKpCreate">新建并选中</button>
+          </view>
+        </view>
+      </view>
+
+      <view class="card">
+        <view class="card-label">这道题为什么错？（选一个）</view>
+        <view class="cause-btns">
+          <view wx:for="{{causeBtns}}" wx:key="id" class="cause-btn {{cause === item.id ? 'on' : ''}}" data-id="{{item.id}}" bindtap="pickCause">{{item.name}}</view>
+        </view>
+        <view wx:if="{{showCustom}}" class="custom-box">
+          <input class="input" placeholder="输入错因，例如「单位换算总错」" maxlength="20" value="{{customCause}}" bindinput="onCustomCause" />
+          <view class="btn-row">
+            <button class="btn btn-ghost" bindtap="cancelCustom">收起</button>
+            <button class="btn btn-primary" bindtap="confirmCustom">确认标签</button>
+          </view>
+        </view>
+        <view wx:if="{{causeSubs.length}}" class="cause-confirmed">已选：{{causeSubs[0]}}</view>
+      </view>
+    </scroll-view>
+    <view class="overlay-foot">
+      <button class="btn btn-primary btn-block" bindtap="record">{{batchMode ? '录入并继续下一题' : '录入错题本'}}</button>
+      <view class="btn-row mt">
+        <button class="btn btn-ghost" bindtap="previewOnly">只看答案</button>
+        <button class="btn btn-ghost" bindtap="recropAnother">再切一道</button>
+      </view>
+    </view>
+  </view>
+
+  <canvas type="2d" id="workbenchCanvas" class="hidden-canvas"></canvas>
+</view>
